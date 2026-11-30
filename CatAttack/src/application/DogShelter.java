@@ -1,5 +1,10 @@
 package application;
-
+/**
+ * This class represents the player's base which loses health if enemies (dogLovers) get past the
+ * towers (cats)
+ * 
+ * @authors Jose and Helen
+ */
 public class DogShelter extends GameObject{
 	private boolean alive;
 	private int health;
@@ -10,7 +15,13 @@ public class DogShelter extends GameObject{
 		this.health = health;
 	}
 	
+	/**
+	 * subtracts the attack power from the base
+	 */
 	public void loseHealth() {
-		// TODO
+		health -= DogLovers.getAttackPower();
+		if(health <= 0) {
+			alive = false;
+		}
 	}
 }
