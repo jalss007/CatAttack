@@ -1,7 +1,7 @@
 package application;
 
 /**
- * TODO
+ * Class used for shared functionality across our game objects. 
  * 
  * @author Jose Lopez & Helen Le
  */
@@ -14,6 +14,14 @@ public class GameObject {
 	private int originalX = x;
 	private int originalY = y;
 	
+	public GameObject(int x, int y) {
+		this.x = x;
+		this.y = y;
+		
+		this.originalX = x;
+		this.originalY = y;
+	}
+
 	@Override
 	public String toString() {
 		return "GameObject [x=" + x + ", y=" + y + "]";

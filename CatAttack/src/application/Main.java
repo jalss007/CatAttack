@@ -1,5 +1,10 @@
 package application;
-	
+
+/**
+ * Main application environment where this tower game is run
+ * 
+ * @author Helen Le & Jose Lopez
+ */
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.stage.Stage;
@@ -12,7 +17,7 @@ public class Main extends Application {
 	public void start(Stage primaryStage) {
 		try {
 			Parent root = FXMLLoader.load(getClass().getResource("/Main.fxml"));
-			Scene scene = new Scene(root,root.maxWidth(0),root.maxHeight(0));
+			Scene scene = new Scene(root, 1024, 768);
 			scene.getStylesheets().add(getClass().getResource("application.css").toExternalForm());
 			primaryStage.setScene(scene);
 			primaryStage.setResizable(false);

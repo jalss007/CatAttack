@@ -9,8 +9,8 @@ public class DogShelter extends GameObject{
 	private boolean alive;
 	private int health;
 	
-	public DogShelter(boolean alive, int health) {
-		super();
+	public DogShelter(boolean alive, int health, int x, int y) {
+		super(x, y);
 		this.alive = alive;
 		this.health = health;
 	}
@@ -19,7 +19,7 @@ public class DogShelter extends GameObject{
 	 * subtracts the attack power from the base
 	 */
 	public void loseHealth() {
-		health -= DogLovers.getAttackPower();
+		health -= 0; // TODO was DogLovers.getAttackPower()
 		if(health <= 0) {
 			alive = false;
 		}

@@ -7,8 +7,8 @@ package application;
  */
 public class Cat extends GameObject{
 	//attack variables
-	private static int attackPower;
-	private static int attackSpeed;
+	private int attackPower;
+	private int attackSpeed;
 	private int attackRange;
 
 	private String attackType;
@@ -18,20 +18,9 @@ public class Cat extends GameObject{
 	private boolean owned;
 	private int upgradeCost;
 	
-	/**
-	 * @param attackPower
-	 * @param attackSpeed
-	 * @param attackRange
-	 * @param attackPowerGrowthRate
-	 * @param attackSpeedGrowthRate
-	 * @param attackRangeGrowthRate
-	 * @param attackType
-	 * @param cost
-	 * @param owned
-	 * @param upgradeCost
-	 */
-	public Cat(int attackPower, int attackSpeed, int attackRange, int attackPowerGrowthRate, int attackSpeedGrowthRate,
-			int attackRangeGrowthRate, String attackType, int cost, boolean owned, int upgradeCost) {
+	public Cat(int x, int y, int attackPower, int attackSpeed, int attackRange, String attackType, int cost,
+			boolean owned, int upgradeCost) {
+		super(x, y);
 		this.attackPower = attackPower;
 		this.attackSpeed = attackSpeed;
 		this.attackRange = attackRange;
@@ -40,12 +29,13 @@ public class Cat extends GameObject{
 		this.owned = owned;
 		this.upgradeCost = upgradeCost;
 	}
-	
+
 /**
  * removes cat from the game and returns the player money
  */
 	public void deleteCat() {
-		reset(); //sends cat off-screen
+		// send cat off screen
+		this.reset();
 		owned = false;
 		
 		CatShop.earn(cost);		
@@ -60,9 +50,8 @@ public class Cat extends GameObject{
 		attackPower += (attackPower*0.5);
 		attackSpeed += (attackSpeed*0.5);
 		attackRange += (attackRange*0.5);
-		
-		upgradeCost += 5; 
-		CatShop.spend(upgradeCost); //TODO
+		upgradeCost += 5;
+		CatShop.spend(cost); //TODO
 	}
 	
 	/**
@@ -77,14 +66,14 @@ public class Cat extends GameObject{
 	/**
 	 * @return the attackPower
 	 */
-	public static int getAttackPower() {
+	public int getAttackPower() {
 		return attackPower;
 	}
 
 	/**
 	 * @return the attackSpeed
 	 */
-	public static int getAttackSpeed() {
+	public int getAttackSpeed() {
 		return attackSpeed;
 	}
 

@@ -1,35 +1,30 @@
 package application;
 
 /**
- * TODO
+ * Contains properties and methods of enemy units as DogLovers
  * 
  * @author Jose Lopez & Helen Le
  */
 public class DogLovers extends GameObject{
 	private boolean alive;
-	private static int health;
-	private static int attackPower;
+	private int health;
+	private int attackPower;
 	private int speed;
 	
-	public DogLovers(boolean alive, int health, int attackPower, int speed) {
-		super();
+	public DogLovers(boolean alive, int health, int attackPower, int speed, int x, int y) {
+		super(x, y);
 		this.alive = alive;
 		this.health = health;
 		this.attackPower = attackPower;
 		this.speed = speed;
 	}
 	
-	public void move(int xChange, int yChange) {
-		//TODO
-	}
-	
 	/**
 	 * Timer for attacking over time
 	 */
-	private double tickInterval = Cat.getAttackSpeed();
+	private double tickInterval = 0; // TODO was Cat.getAttackSpeed();
 	private double tickTimer = 0;
-	private int damagePerTick = Cat.getAttackPower();
-	
+	private int damagePerTick = 0; // TODO was Cat.getAttackPower();
 	
 	public void damageTaken(int damage) {
 		
@@ -78,14 +73,14 @@ public class DogLovers extends GameObject{
 	/**
 	 * @return the health
 	 */
-	public static int getHealth() {
+	public int getHealth() {
 		return health;
 	}
 
 	/**
 	 * @return the attackPower
 	 */
-	public static int getAttackPower() {
+	public int getAttackPower() {
 		return attackPower;
 	}
 

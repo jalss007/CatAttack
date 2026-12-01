@@ -1,8 +1,9 @@
 package application;
 /**
+ * TODO
  * 
- * @author Helen Le, Jose Lopez
+ * @author Helen Le & Jose Lopez
  */
-public class Path {
+public class PathFinder {
 	//TODO fugurev this outv asap!!
 }
