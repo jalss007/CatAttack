@@ -1,7 +1,7 @@
 package application;
 
 /**
- * TODO
+ * This class represents a cat tower 
  * 
  * @author Jose Lopez & Helen Le
  */
@@ -51,7 +51,7 @@ public class Cat extends GameObject{
 		attackSpeed += (attackSpeed*0.5);
 		attackRange += (attackRange*0.5);
 		upgradeCost += 5;
-		CatShop.spend(cost); //TODO
+		CatShop.spend(cost);
 	}
 	
 	/**

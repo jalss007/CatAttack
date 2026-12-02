@@ -18,8 +18,8 @@ public class DogShelter extends GameObject{
 	/**
 	 * subtracts the attack power from the base
 	 */
-	public void loseHealth() {
-		health -= 0; // TODO was DogLovers.getAttackPower()
+	public void loseHealth(int damage) {
+		health -= damage;
 		if(health <= 0) {
 			alive = false;
 		}

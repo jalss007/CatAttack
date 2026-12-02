@@ -31,16 +31,16 @@ public class CatShop {
         return moneyOwned;
     }
 	
-	public void buyCat() {
-		//TODO 
+	public void buyCat(int cost) {
+		moneyOwned -= cost;
 	}
 	
-	public void sellCat() {
-		//TODO
+	public void sellCat(int cost) {
+		moneyOwned -= cost;
 	}
 	
-	public void upgradeCat() {
-		//TODO
+	public void upgradeCat(int cost) {
+		moneyOwned -= cost;
 	}
 	
 }
