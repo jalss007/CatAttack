@@ -1,11 +1,9 @@
 package application;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import edu.princeton.cs.algs4.DijkstraSP;
 import edu.princeton.cs.algs4.DirectedEdge;
 import edu.princeton.cs.algs4.EdgeWeightedDigraph;
+import edu.princeton.cs.algs4.Queue;
 
 /**
  * Calculates shortest paths through the city map
@@ -48,7 +46,7 @@ public class PathFinder {
      * Returns the shortest route as an ordered list
      * of intersection IDs.
      */
-    public List<Integer> findShortestPath(GameMap map, int start, int destination) {
+    public Queue<Integer> findShortestPath(GameMap map, int start, int destination) {
     		if (start < 0 || start >= map.getNumberOfVertices() || destination < 0 || destination >= map.getNumberOfVertices()) {
             throw new IllegalArgumentException(
                 "Invalid intersection ID"
@@ -61,20 +59,20 @@ public class PathFinder {
 
         // Check if a route exists
         if (!dijkstra.hasPathTo(destination)) {
-            return new ArrayList<>();
+            return new Queue<>();
         }
 
-        List<Integer> route = new ArrayList<>();
+        Queue<Integer> route = new Queue<>();
 
         // Include the starting vertex
-        route.add(start);
+        route.enqueue(start);
 
         // Get the edges in the shortest path
         Iterable<DirectedEdge> path =
             dijkstra.pathTo(destination);
 
         for (DirectedEdge edge : path) {
-            route.add(edge.to());
+            route.enqueue(edge.to());
         }
 
         return route;

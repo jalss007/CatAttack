@@ -36,7 +36,7 @@ public class CatShop {
 	}
 	
 	public void sellCat(int cost) {
-		moneyOwned -= cost;
+		moneyOwned += cost;
 	}
 	
 	public void upgradeCat(int cost) {

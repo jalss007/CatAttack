@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import edu.princeton.cs.algs4.Bag;
 import edu.princeton.cs.algs4.DirectedEdge;
+import edu.princeton.cs.algs4.Queue;
+import edu.princeton.cs.algs4.StdRandom;
 
 /**
  * Stores the fixed city map, including intersections,
@@ -16,7 +19,7 @@ public class GameMap {
 
     // Example vertex IDs
     public static final int SPAWN = 0;
-    public static final int SHELTER = 5;
+    public static final int SHELTER = 23;
 
     // Each row stores the X and Y screen coordinates.
     // These are PLACEHOLDER coordinates to be replaced
@@ -48,9 +51,10 @@ public class GameMap {
         {745, 565}   // Vertex 23: Shelter
     };
 
-    private final List<DirectedEdge> roads = new ArrayList<>();
-    private final List<Crosswalk> crosswalks = new ArrayList<>();
-
+    private final Bag<DirectedEdge> roads = new Bag<>();
+    private final Crosswalk[] crosswalks = new Crosswalk[11];
+    private int crosswalkCount = 0;
+    
     public GameMap() {
 
         // Permanent road connections
@@ -66,6 +70,7 @@ public class GameMap {
         addRoad(11, 13, 145);
         addRoad(12, 14, 145);
         addRoad(13, 15, 140);
+        addRoad(15, 16, 125);
         addRoad(14, 18, 115);
         addRoad(16, 17, 115);
         addRoad(17, 19, 125);
@@ -101,7 +106,37 @@ public class GameMap {
      * Adds a crosswalk that can be opened or closed.
      */
     private void addCrosswalk(int from, int to, double weight, boolean open) {
-        crosswalks.add(new Crosswalk(from, to, weight, open));
+        crosswalks[crosswalkCount++] = new Crosswalk(from, to, weight, open);
+    }
+    
+    /**
+     * Toggle crosswalks and do Dijkstra
+     * @return
+     */
+    public void updateCrosswalksForRound(int round, PathFinder pathFinder) {
+    	if (round % 3 != 0) {//toggles them every 3 rounds
+    		return;
+    	}
+    	
+    	//randomly flips toggles two crosswalks and makes sure
+    	//the base is still reachable, else flips different ones
+    	for (int attempt = 0; attempt < 10; attempt++) {
+    		int randVert1 = StdRandom.uniformInt(crosswalkCount);
+    		int randVert2 = StdRandom.uniformInt(crosswalkCount);
+    		
+    		crosswalks[randVert1].setOpen(!crosswalks[randVert1].isOpen());
+    		crosswalks[randVert2].setOpen(!crosswalks[randVert2].isOpen());
+    		
+    		Queue<Integer> testPath = pathFinder.findShortestPath(this, SPAWN, SHELTER);
+    		if (!testPath.isEmpty()) {
+    			return;
+    		}
+    		
+    		//revert if blocked
+    		crosswalks[randVert1].setOpen(!crosswalks[randVert1].isOpen());
+    		crosswalks[randVert2].setOpen(!crosswalks[randVert2].isOpen());
+
+    	}
     }
 
     public int getNumberOfVertices() {
@@ -124,11 +159,11 @@ public class GameMap {
         return SHELTER;
     }
 
-    public List<DirectedEdge> getRoads() {
-        return Collections.unmodifiableList(roads);
+    public Iterable<DirectedEdge> getRoads() {
+        return roads;
     }
 
-    public List<Crosswalk> getCrosswalks() {
-        return Collections.unmodifiableList(crosswalks);
+    public Crosswalk[] getCrosswalks() {
+        return crosswalks;
     }
 }
