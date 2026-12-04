@@ -3,7 +3,8 @@ package application;
 import edu.princeton.cs.algs4.Queue;
 
 /**
- * Keeps track of how many waves have passed
+ * This class starts/ends waves and updates active enemies and player
+ * money accordingly.
  * 
  * @author Helen Le, Jose Lopez
  */
