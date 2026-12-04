@@ -1,5 +1,9 @@
 package application;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import edu.princeton.cs.algs4.Bag;
 import edu.princeton.cs.algs4.DirectedEdge;
 import edu.princeton.cs.algs4.Queue;
@@ -77,7 +81,7 @@ public class GameMap {
         addRoad(20, 23, 65);
         
         // Changeable crosswalk connections
-        // TODO change some to false in some way
+        // TODO change some to false in some way later
         addCrosswalk(1, 2, 125, true);
         addCrosswalk(1, 8, 125, true);
         addCrosswalk(2, 3, 125, true);
@@ -110,29 +114,7 @@ public class GameMap {
      * @return
      */
     public void updateCrosswalksForRound(int round, PathFinder pathFinder) {
-    	if (round % 3 != 0) {//toggles them every 3 rounds
-    		return;
-    	}
-    	
-    	//randomly flips toggles two crosswalks and makes sure
-    	//the base is still reachable, else flips different ones
-    	for (int attempt = 0; attempt < 10; attempt++) {
-    		int randVert1 = StdRandom.uniformInt(crosswalkCount);
-    		int randVert2 = StdRandom.uniformInt(crosswalkCount);
-    		
-    		crosswalks[randVert1].setOpen(!crosswalks[randVert1].isOpen());
-    		crosswalks[randVert2].setOpen(!crosswalks[randVert2].isOpen());
-    		
-    		Queue<Integer> testPath = pathFinder.findShortestPath(this, SPAWN, SHELTER);
-    		if (!testPath.isEmpty()) {
-    			return;
-    		}
-    		
-    		//revert if blocked
-    		crosswalks[randVert1].setOpen(!crosswalks[randVert1].isOpen());
-    		crosswalks[randVert2].setOpen(!crosswalks[randVert2].isOpen());
-
-    	}
+    	// TODO
     }
 
     public int getNumberOfVertices() {
