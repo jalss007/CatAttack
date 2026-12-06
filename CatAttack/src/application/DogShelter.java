@@ -24,4 +24,12 @@ public class DogShelter extends GameObject{
 			alive = false;
 		}
 	}
+
+	/**
+	 * @return the health
+	 */
+	public int getHealth() {
+		return health;
+	}
+	
 }

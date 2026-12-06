@@ -7,7 +7,6 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="con" path="org.eclipse.jdt.USER_LIBRARY/JavaFX"/>
-	<classpathentry kind="lib" path="algs4.jar"/>
 	<classpathentry kind="lib" path="C:/Users/Angel/Downloads/algs4.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

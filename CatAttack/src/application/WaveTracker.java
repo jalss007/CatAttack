@@ -22,6 +22,7 @@ public class WaveTracker {
 	
 	private final GameMap gameMap;
 	private final PathFinder pathFinder;
+	private final double DELTA = 1.0;
 	
 	/**
 	 * @param timer
@@ -35,8 +36,7 @@ public class WaveTracker {
 	 * @param gameMap
 	 * @param pathFinder
 	 */
-	public WaveTracker(int timer, int waveCount, GameMap gameMap, 
-			PathFinder pathFinder){
+	public WaveTracker(int timer, int waveCount, GameMap gameMap,PathFinder pathFinder){
 		this.timer = timer;
 		this.waveCount = waveCount;
 		this.timerRunning = false;
@@ -101,7 +101,7 @@ public class WaveTracker {
 			if (!enemy.isAlive() && !enemy.hasReachedBase()) {
 				CatShop.earn(10); //earn 10 when enemy is killed
 			} else {
-				enemy.updateMovement(gameMap, shelter);
+				enemy.updateMovement(gameMap, shelter, DELTA);
 				if(enemy.isAlive()) {
 					activeEnemies.enqueue(enemy);
 				}

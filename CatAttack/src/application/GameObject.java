@@ -14,7 +14,7 @@ public class GameObject {
 	private double originalX = x;
 	private double originalY = y;
 	
-	public GameObject(int x, int y) {
+	public GameObject(double x, double y) {
 		this.x = x;
 		this.y = y;
 		

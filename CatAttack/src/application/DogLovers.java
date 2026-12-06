@@ -1,6 +1,8 @@
 package application;
 
 import edu.princeton.cs.algs4.Queue;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Contains properties and methods of enemy units as DogLovers
@@ -50,39 +52,74 @@ public class DogLovers extends GameObject{
 	}
 	
 	/**
-	 * moves enemy along route
+	 * Moves the enemy along its assigned Dijkstra route.
+	 *
+	 * @param map the city map containing intersection coordinates
+	 * @param shelter the shelter that loses health if reached
+	 * @param deltaTime elapsed time since the previous update, in seconds
+	 * @return true if the enemy reached the shelter
 	 */
-	public void updateMovement(GameMap map, DogShelter shelter) {
-		if (!alive || targetVertex == -1) {
-			return;
-		}
-		double targetX = map.getX(targetVertex);
-		double targetY = map.getY(targetVertex);
-		
-		double dx = targetX - exactX;
-		double dy = targetY - exactY;
-		double distance = Math.hypot(dx,  dy);
-		
-		if (distance <= speed) {
-			exactX = targetX;
-			exactY = targetY;
-			
-			//reach base vs reach intersection
-			if (route.isEmpty()) {
-				targetVertex = -1;
-				reachedBase = true;
-				shelter.loseHealth(this.attackPower);
-				this.alive = false;
-			}else {
-				targetVertex = route.dequeue();
-			}
-		}else {
-			//move
-			exactX += (dx/distance) * speed;
-			exactY += (dy/distance) * speed;
-		}
-		
-		move((double) Math.round(exactX) - getX(), (int) Math.round(exactY) - getY());
+	public boolean updateMovement(GameMap map, DogShelter shelter, double deltaTime) {
+	    if (!alive || targetVertex == -1) {
+	        return reachedBase;
+	    }
+	    
+	    // How far the enemy can travel this update.
+	    double remainingMovement = speed * deltaTime;
+
+	    while (remainingMovement > 0 && targetVertex != -1) {
+
+	        double targetX = map.getX(targetVertex);
+	        double targetY = map.getY(targetVertex);
+
+	        double dx = targetX - exactX;
+	        double dy = targetY - exactY;
+
+	        double distance = Math.hypot(dx, dy);
+
+	        // We can reach this intersection during this update.
+	        if (distance <= remainingMovement || distance == 0) {
+
+	            exactX = targetX;
+	            exactY = targetY;
+
+	            remainingMovement -= distance;
+
+	            // Check if this was the final vertex.
+	            if (route.isEmpty()) {
+
+	                targetVertex = -1;
+	                reachedBase = true;
+
+	                shelter.loseHealth(attackPower);
+	                alive = false;
+
+	                break;
+	            }
+
+	            // Continue toward the next intersection.
+	            targetVertex = route.dequeue();
+
+	        } else {
+
+	            // Move toward the current target.
+	            double directionX = dx / distance;
+	            double directionY = dy / distance;
+
+	            exactX += directionX * remainingMovement;
+	            exactY += directionY * remainingMovement;
+
+	            remainingMovement = 0;
+	        }
+	    }
+
+	    // Update the inherited GameObject position.
+	    move(
+	        Math.round(exactX) - getX(),
+	        Math.round(exactY) - getY()
+	    );
+
+	    return reachedBase;
 	}
 	
 	/**
