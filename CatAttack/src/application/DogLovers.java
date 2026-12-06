@@ -21,6 +21,8 @@ public class DogLovers extends GameObject{
 	private int targetVertex = -1;
 	private double exactX;
 	private double exactY;
+	private String enemyName;
+	private String spritePath;
 	
 	public DogLovers(boolean alive, int health, int attackPower, int speed, int x, int y) {
 		super(x, y);
@@ -194,6 +196,22 @@ public class DogLovers extends GameObject{
 	 */
 	public int getSpeed() {
 		return speed;
+	}
+	
+	public String getEnemyName() {
+	    return enemyName;
+	}
+
+	public void setEnemyName(String enemyName) {
+	    this.enemyName = enemyName;
+	}
+
+	public String getSpritePath() {
+	    return spritePath;
+	}
+
+	public void setSpritePath(String spritePath) {
+	    this.spritePath = spritePath;
 	}
 	
 }

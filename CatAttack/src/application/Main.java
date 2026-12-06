@@ -103,7 +103,7 @@ public class Main extends Application {
 		placedCats = new Bag<>();
 		spawnEnemy(100, 10, 80);
 
-		dogLoverSprite = new Image(getClass().getResourceAsStream("/application/enemySprites/DogLover/Office_Character_1_01.png"));
+		dogLoverSprite = new Image(getClass().getResourceAsStream("/application/enemySprites/dogLover.png"));
 
 		drawCrosswalkIndicators();
 		startGameLoop();
@@ -129,7 +129,7 @@ public class Main extends Application {
 	}
 	
 	private void spawnEnemy(int health, int attackPower, int speed) {
-    	final String basicDogLover = "/application/enemySprites/DogLover/Office_Character_1_01.png";
+    	final String dogLover = "/application/enemySprites/dogLover.png";
     	
         int spawn = gameMap.getSpawnVertex();
         int destination = gameMap.getShelterVertex();
@@ -141,9 +141,9 @@ public class Main extends Application {
             return;
         }
 
-        ImageView newSprite = createNewEnemy(health, attackPower, speed, spawn, route, basicDogLover);
+        ImageView dogLoverSprite = createNewEnemy(health, attackPower, speed, spawn, route, dogLover);
 
-        rootPane.getChildren().add(newSprite);
+        rootPane.getChildren().add(dogLoverSprite);
 
         System.out.println("Spawned enemy with " + health + " health.");
     }

@@ -22,6 +22,28 @@ public class WaveTracker {
 
 	private final GameMap gameMap;
 	private final PathFinder pathFinder;
+	
+	// Enemy sprites and titles.
+	private int enemySpawnCount = 0;
+	private final String[] enemyNames = {
+	    "Cat Disliker",
+	    "Cat Hater",
+	    "Dog Adorer",
+	    "Dog Enthusiast",
+	    "Dog Larper",
+	    "Dog Lover",
+	    "Ultimate Dog Lover"
+	};
+
+	private final String[] enemySprites = {
+	    "/application/enemySprites/DogLover/catDisliker.png",
+	    "/application/enemySprites/DogLover/catHater.png",
+	    "/application/enemySprites/DogLover/dogAdorer.png",
+	    "/application/enemySprites/DogLover/dogEnthusiast.png",
+	    "/application/enemySprites/DogLover/dogLarper.png",
+	    "/application/enemySprites/DogLover/dogLover.png",
+	    "/application/enemySprites/DogLover/ultimateDogLover.png"
+	};
 
 	/**
 	 * @param timer
