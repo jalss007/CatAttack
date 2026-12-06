@@ -969,7 +969,7 @@
 						</ImageView>
 						<ImageView fitHeight="31.0" fitWidth="16.0" layoutX="400.0" layoutY="55.0" pickOnBounds="true" preserveRatio="true">
 							<image>
-								<Image url="@application/enemySprites/DogLover/Office_Character_1_01.png" />
+								<Image url="@application/enemySprites/dogLover.png" />
 							</image>
 						</ImageView>
 						<Label layoutX="140.0" layoutY="200.0" text="1">
@@ -1087,6 +1087,16 @@
 								<Font size="20.0" />
 							</font>
 						</Label>
+                  <Label fx:id="waveLabel" layoutX="483.0" layoutY="44.0" opacity="0.8" prefHeight="25.0" prefWidth="123.0" styleClass="sidebar-pane" text="Wave: 1" textAlignment="CENTER">
+                     <font>
+                        <Font size="24.0" />
+                     </font>
+                  </Label>
+                  <Label fx:id="moneyLabel" layoutX="483.0" layoutY="83.0" opacity="0.8" prefHeight="25.0" prefWidth="123.0" styleClass="sidebar-pane" text="Money: $999" textAlignment="CENTER">
+                     <font>
+                        <Font size="14.0" />
+                     </font>
+                  </Label>
 					</children>
 					<padding>
 						<Insets bottom="50.0" left="50.0" right="50.0" top="50.0" />
@@ -1099,12 +1109,7 @@
 			<bottom>
 				<ButtonBar opacity="0.9" prefHeight="40.0" prefWidth="200.0" styleClass="sidebar-pane" BorderPane.alignment="CENTER">
 					<buttons>
-					<Button fx:id="startWaveBtn"
-					    text="START NEXT WAVE"
-					    onAction="#handleStartWave"
-					    prefWidth="130.0"
-					    prefHeight="80.0"
-					    styleClass="sidebar-pane"/>
+					<Button fx:id="startWaveBtn" onAction="#handleStartWave" prefHeight="80.0" prefWidth="130.0" styleClass="sidebar-pane" text="START NEXT WAVE" />
 						<Button fx:id="boxCatBtn" contentDisplay="BOTTOM" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="sidebar-pane" text="Box Cat $200" textAlignment="CENTER">
 							<graphic>
 								<ImageView fitHeight="71.0" fitWidth="63.0" pickOnBounds="true" preserveRatio="true">

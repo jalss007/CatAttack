@@ -44,8 +44,10 @@ public class Main extends Application {
 	private Image dogLoverSprite;
 	private AnimationTimer gameLoop;
 	private List<DogLovers> enemies = new ArrayList<>();
-    private List<ImageView> enemySprites = new ArrayList<>();
-    private Map<DogLovers, ImageView> enemyViews = new HashMap<>();
+	private List<ImageView> enemySprites = new ArrayList<>();
+	private Map<DogLovers, ImageView> enemyViews = new HashMap<>();
+	private Map<DogLovers, Label> enemyNameLabels = new HashMap<>();
+	private Map<DogLovers, Label> enemyHealthLabels = new HashMap<>();
 
 	// buttons and game fields
 	@FXML
@@ -58,8 +60,6 @@ public class Main extends Application {
 	private Label waveLabel;
 	@FXML
 	private Label healthLabel;
-	@FXML
-	private Button startWaveBtn;
 	@FXML
 	private Button cryingCatBtn;
 	@FXML
@@ -101,52 +101,13 @@ public class Main extends Application {
 		shelter = new DogShelter(true, 100, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
 		shop = new CatShop(600);
 		placedCats = new Bag<>();
-		spawnEnemy(100, 10, 80);
 
 		dogLoverSprite = new Image(getClass().getResourceAsStream("/application/enemySprites/dogLover.png"));
 
 		drawCrosswalkIndicators();
 		startGameLoop();
+		updateGameLabels();
 	}
-	
-	private ImageView createNewEnemy(int health, int attackPower, int speed, int spawn, Queue<Integer> route, String imagePath) {
-		// Create a new enemy with the requested stats.
-        DogLovers newEnemy = new DogLovers(true, health, attackPower, speed, (int) gameMap.getX(spawn), (int) gameMap.getY(spawn));
-        newEnemy.setRoute(route, gameMap);
-        // Create its JavaFX sprite.
-        Image enemyImage = new Image(getClass().getResourceAsStream(imagePath));
-        ImageView newSprite = new ImageView(enemyImage);
-        newSprite.setFitWidth(24);
-        newSprite.setFitHeight(24);
-        newSprite.setPreserveRatio(true);
-        newSprite.setLayoutX(newEnemy.getX() - 10);
-        newSprite.setLayoutY(newEnemy.getY() + 10);
-
-        // Store both objects.
-        enemies.add(newEnemy);
-        enemySprites.add(newSprite);
-		return newSprite;
-	}
-	
-	private void spawnEnemy(int health, int attackPower, int speed) {
-    	final String dogLover = "/application/enemySprites/dogLover.png";
-    	
-        int spawn = gameMap.getSpawnVertex();
-        int destination = gameMap.getShelterVertex();
-
-        Queue<Integer> route = pathFinder.findShortestPath(gameMap, spawn, destination);
-
-        if (route.isEmpty()) {
-            System.out.println("No available route!");
-            return;
-        }
-
-        ImageView dogLoverSprite = createNewEnemy(health, attackPower, speed, spawn, route, dogLover);
-
-        rootPane.getChildren().add(dogLoverSprite);
-
-        System.out.println("Spawned enemy with " + health + " health.");
-    }
 
 	@FXML
 	private void handleCatDragStart(MouseEvent event) {
@@ -229,6 +190,7 @@ public class Main extends Application {
 		}
 		draggedCatType = null;
 		draggedCatSpritePath = null;
+		updateGameLabels();
 	}
 
 	private void updateDragPosition(double sceneX, double sceneY) {
@@ -241,68 +203,112 @@ public class Main extends Application {
 	private void handleStartWave() {
 		if (!waveTracker.isTimerRunning()) {
 			waveTracker.addWave();
+			updateGameLabels();
 
 			System.out.println("Starting wave " + waveTracker.getWaveCount());
 		}
 	}
-	
+
 	private void updateGame(double deltaTime) {
 
-    	// Update enemy spawning and movement.
-        waveTracker.update(shelter, deltaTime);
+		// Update enemy spawning and movement.
+		waveTracker.update(shelter, deltaTime);
 
-        // Update the enemy sprites.
-        updateEnemySprites();
-    }
-	
+		// Update the enemy sprites.
+		updateEnemySprites();
+	}
+
 	private void updateEnemySprites() {
 
-	    Set<DogLovers> activeEnemies = new HashSet<>();
+		Set<DogLovers> activeEnemies = new HashSet<>();
 
-	    // Get all currently active enemies.
-	    for (DogLovers enemy : waveTracker.getActiveEnemies()) {
+		for (DogLovers enemy : waveTracker.getActiveEnemies()) {
 
-	        activeEnemies.add(enemy);
+			activeEnemies.add(enemy);
 
-	        ImageView sprite = enemyViews.get(enemy);
+			ImageView sprite = enemyViews.get(enemy);
 
-	        // Create a sprite if this enemy doesn't have one yet.
-	        if (sprite == null) {
+			if (sprite == null) {
 
-	            sprite = new ImageView(dogLoverSprite);
+				// Load this enemy's individual sprite.
+				Image enemyImage = new Image(getClass().getResourceAsStream(enemy.getSpritePath()));
 
-	            sprite.setFitWidth(24);
-	            sprite.setFitHeight(24);
-	            sprite.setPreserveRatio(true);
-	            sprite.setMouseTransparent(true);
+				sprite = new ImageView(enemyImage);
 
-	            // Center the sprite on its intersection coordinates.
-	            sprite.setTranslateX(-12);
-	            sprite.setTranslateY(-12);
+				sprite.setFitWidth(32);
+				sprite.setFitHeight(32);
+				sprite.setPreserveRatio(true);
+				sprite.setMouseTransparent(true);
 
-	            enemy.setSpriteView(sprite);
+				sprite.setTranslateX(-16);
+				sprite.setTranslateY(-16);
 
-	            enemyViews.put(enemy, sprite);
+				enemy.setSpriteView(sprite);
 
-	            mapPane.getChildren().add(sprite);
-	        }
-	    }
+				enemyViews.put(enemy, sprite);
 
-	    // Remove sprites belonging to enemies no longer active.
-	    Iterator<Map.Entry<DogLovers, ImageView>> iterator =
-	        enemyViews.entrySet().iterator();
+				mapPane.getChildren().add(sprite);
 
-	    while (iterator.hasNext()) {
+				// Create name label.
+				Label nameLabel = new Label(enemy.getEnemyName());
 
-	        Map.Entry<DogLovers, ImageView> entry = iterator.next();
+				nameLabel.setStyle("-fx-text-fill: white;" + "-fx-background-color: black;" + "-fx-padding: 0 5 2 5;"
+						+ "-fx-font-size: 8px;");
 
-	        if (!activeEnemies.contains(entry.getKey())) {
+				nameLabel.setMouseTransparent(true);
 
-	            mapPane.getChildren().remove(entry.getValue());
+				enemyNameLabels.put(enemy, nameLabel);
 
-	            iterator.remove();
-	        }
-	    }
+				mapPane.getChildren().add(nameLabel);
+
+				// Create health label.
+				Label healthLabel = new Label();
+
+				healthLabel.setStyle("-fx-text-fill: lightgreen;" + "-fx-background-color: black;"
+						+ "-fx-padding: 0 5 2 5;" + "-fx-font-size: 8px;");
+
+				healthLabel.setMouseTransparent(true);
+
+				enemyHealthLabels.put(enemy, healthLabel);
+
+				mapPane.getChildren().add(healthLabel);
+			}
+
+			// Update health text.
+			Label healthLabel = enemyHealthLabels.get(enemy);
+
+			healthLabel.setText("HP: " + enemy.getHealth());
+
+			// Position labels above enemy.
+			Label nameLabel = enemyNameLabels.get(enemy);
+
+			nameLabel.setLayoutX(enemy.getX() - 30);
+			nameLabel.setLayoutY(enemy.getY() - 42);
+
+			healthLabel.setLayoutX(enemy.getX() - 20);
+			healthLabel.setLayoutY(enemy.getY() - 24);
+		}
+
+		// Remove sprites and labels when enemies disappear.
+		Iterator<Map.Entry<DogLovers, ImageView>> iterator = enemyViews.entrySet().iterator();
+
+		while (iterator.hasNext()) {
+
+			Map.Entry<DogLovers, ImageView> entry = iterator.next();
+
+			DogLovers enemy = entry.getKey();
+
+			if (!activeEnemies.contains(enemy)) {
+
+				mapPane.getChildren().remove(entry.getValue());
+
+				mapPane.getChildren().remove(enemyNameLabels.remove(enemy));
+
+				mapPane.getChildren().remove(enemyHealthLabels.remove(enemy));
+
+				iterator.remove();
+			}
+		}
 	}
 
 	private void drawCrosswalkIndicators() {
@@ -311,6 +317,11 @@ public class Main extends Application {
 
 	private void updateCrosswalkVisuals() {
 		// TODO
+	}
+	
+	private void updateGameLabels() {
+	    waveLabel.setText("Wave: " + waveTracker.getWaveCount());
+	    moneyLabel.setText("Money: $" + shop.getMoneyOwned());
 	}
 
 	private void startGameLoop() {
@@ -339,10 +350,10 @@ public class Main extends Application {
 
 		gameLoop.start();
 	}
-	
+
 	private int shelterHealth() {
-        return shelter.getHealth();
-    }
+		return shelter.getHealth();
+	}
 
 	public static void main(String[] args) {
 		launch(args);

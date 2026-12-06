@@ -22,28 +22,26 @@ public class WaveTracker {
 
 	private final GameMap gameMap;
 	private final PathFinder pathFinder;
-	
+
 	// Enemy sprites and titles.
 	private int enemySpawnCount = 0;
-	private final String[] enemyNames = {
-	    "Cat Disliker",
-	    "Cat Hater",
-	    "Dog Adorer",
-	    "Dog Enthusiast",
-	    "Dog Larper",
-	    "Dog Lover",
-	    "Ultimate Dog Lover"
-	};
+	private final String[] enemyNames = { 
+			"Cat Disliker", 
+			"Cat Hater", 
+			"Dog Adorer", 
+			"Dog Enthusiast", 
+			"Dog Larper",
+			"Dog Lover", 
+			"Ultimate Dog Lover" };
 
-	private final String[] enemySprites = {
-	    "/application/enemySprites/DogLover/catDisliker.png",
-	    "/application/enemySprites/DogLover/catHater.png",
-	    "/application/enemySprites/DogLover/dogAdorer.png",
-	    "/application/enemySprites/DogLover/dogEnthusiast.png",
-	    "/application/enemySprites/DogLover/dogLarper.png",
-	    "/application/enemySprites/DogLover/dogLover.png",
-	    "/application/enemySprites/DogLover/ultimateDogLover.png"
-	};
+	private final String[] enemySprites = { 
+			"/application/enemySprites/catDisliker.png",
+			"/application/enemySprites/catHater.png", 
+			"/application/enemySprites/dogAdorer.png",
+			"/application/enemySprites/dogEnthusiast.png", 
+			"/application/enemySprites/dogLarper.png",
+			"/application/enemySprites/dogLover.png",
+			"/application/enemySprites/ultimateDogLover.png" };
 
 	/**
 	 * @param timer
@@ -152,19 +150,33 @@ public class WaveTracker {
 	}
 
 	private void spawnEnemy() {
-		// spawn at start
+
 		int spawnVertex = gameMap.getSpawnVertex();
+
 		int startX = (int) gameMap.getX(spawnVertex);
 		int startY = (int) gameMap.getY(spawnVertex);
 
-		// spawn with health and stats
 		int health = 50 + (waveCount * 10);
 		int attackPower = 10 + (waveCount * 2);
 		int speed = 80;
 
+		// Select enemy sprite and name.
+		int type = enemySpawnCount % enemySprites.length;
+		enemySpawnCount++;
+
 		DogLovers enemy = new DogLovers(true, health, attackPower, speed, startX, startY);
+
+		// Assign enemy information.
+		enemy.setEnemyName(enemyNames[type]);
+		enemy.setSpritePath(enemySprites[type]);
+
+		// Assign movement route.
 		enemy.setRoute(currentRoute, gameMap);
+
+		// Add enemy to active queue.
 		activeEnemies.enqueue(enemy);
+
+		System.out.println("SPAWNED: " + enemy.getEnemyName() + " | HP: " + enemy.getHealth());
 	}
 
 	public double getTimer() {
