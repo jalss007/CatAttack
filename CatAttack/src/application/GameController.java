@@ -6,6 +6,8 @@ import javafx.fxml.FXML;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import edu.princeton.cs.algs4.Queue;
 
@@ -25,7 +27,7 @@ public class GameController {
     private DogLovers enemy;
     private DogShelter shelter;
 
-    private Circle enemySprite;
+    private ImageView enemySprite;
 
     private AnimationTimer gameLoop;
     private long lastTime = 0;
@@ -36,15 +38,8 @@ public class GameController {
         // Create game objects.
         map = new GameMap();
         pathFinder = new PathFinder();
-
-        shelter = new DogShelter(
-            true, 100, 
-            (int) map.getX(map.getShelterVertex()),
-            (int) map.getY(map.getShelterVertex())
-        );
-
+        shelter = new DogShelter(true, 100, (int) map.getX(map.getShelterVertex()), (int) map.getY(map.getShelterVertex()));
         spawnEnemy();
-
         startGameLoop();
     }
 
@@ -54,8 +49,7 @@ public class GameController {
         int destination = map.getShelterVertex();
 
         // Calculate the shortest route.
-        Queue<Integer> route =
-            pathFinder.findShortestPath(map, spawn, destination);
+        Queue<Integer> route = pathFinder.findShortestPath(map, spawn, destination);
 
         if (route.isEmpty()) {
             System.out.println("No available route!");
@@ -65,26 +59,22 @@ public class GameController {
         System.out.println("Enemy route: " + route);
 
         // Create enemy at the spawn.
-        enemy = new DogLovers(
-            true,
-            100,
-            10,
-            80,
-            (int) map.getX(spawn),
-            (int) map.getY(spawn)
-        );
+        enemy = new DogLovers(true, 100, 10, 80, (int) map.getX(spawn), (int) map.getY(spawn));
 
         // Assign its route.
         enemy.setRoute(route, map);
 
-        // Temporary visual representation.
-        enemySprite = new Circle(12, Color.RED);
+        Image enemyImage = new Image(getClass().getResourceAsStream("/application/enemySprites/DogLover/Office_Character_1_01.png"));
+        	enemySprite = new ImageView(enemyImage);
 
-        enemySprite.setCenterX(enemy.getX());
-        enemySprite.setCenterY(enemy.getY());
+        	enemySprite.setFitWidth(24);
+        	enemySprite.setFitHeight(24);
+        	enemySprite.setPreserveRatio(true);
 
-        // Add sprite on top of the map.
-        gameLayer.getChildren().add(enemySprite);
+        	enemySprite.setLayoutX(enemy.getX() - 16);
+        	enemySprite.setLayoutY(enemy.getY() - 16);
+
+        	gameLayer.getChildren().add(enemySprite);
     }
 
     private void startGameLoop() {
@@ -100,14 +90,11 @@ public class GameController {
                 }
 
                 // Calculate elapsed time in seconds.
-                double deltaTime =
-                    (now - lastTime) / 1_000_000_000.0;
+                double deltaTime = (now - lastTime) / 1_000_000_000.0;
 
                 lastTime = now;
-
                 // Prevent a large jump after a pause.
                 deltaTime = Math.min(deltaTime, 0.05);
-
                 updateGame(deltaTime);
             }
         };
@@ -126,8 +113,8 @@ public class GameController {
             enemy.updateMovement(map, shelter, deltaTime);
 
         // Update the JavaFX sprite.
-        enemySprite.setCenterX(enemy.getX());
-        enemySprite.setCenterY(enemy.getY());
+        enemySprite.setLayoutX(enemy.getX() - 16);
+        enemySprite.setLayoutY(enemy.getY() - 16);
 
         if (reachedShelter) {
             System.out.println("Enemy reached the shelter!");
