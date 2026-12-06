@@ -44,7 +44,7 @@ public class DogLovers extends GameObject{
 			int startVertex = this.route.dequeue();
 			this.exactX = map.getX(startVertex);
 			this.exactY = map.getY(startVertex);
-			move((int) Math.round(exactX) - getX(), (int) Math.round(exactY) - getY());
+			move((double) Math.round(exactX) - getX(), (int) Math.round(exactY) - getY());
 		}
 		this.targetVertex = this.route.isEmpty() ? -1 : this.route.dequeue();
 	}
@@ -82,7 +82,7 @@ public class DogLovers extends GameObject{
 			exactY += (dy/distance) * speed;
 		}
 		
-		move((int) Math.round(exactX) - getX(), (int) Math.round(exactY) - getY());
+		move((double) Math.round(exactX) - getX(), (int) Math.round(exactY) - getY());
 	}
 	
 	/**

@@ -114,7 +114,27 @@ public class GameMap {
      * @return
      */
     public void updateCrosswalksForRound(int round, PathFinder pathFinder) {
-    	// TODO
+    	if (round % 3 != 0) {//toggles them every 3 rounds
+    		return;
+    	}
+    	//randomly flips toggles two crosswalks and makes sure
+    	//the base is still reachable, else flips different ones
+    	for (int attempt = 0; attempt < 10; attempt++) {
+    		int randVert1 = StdRandom.uniformInt(crosswalkCount);
+    		int randVert2 = StdRandom.uniformInt(crosswalkCount);
+    		
+    		crosswalks[randVert1].setOpen(!crosswalks[randVert1].isOpen());
+    		crosswalks[randVert2].setOpen(!crosswalks[randVert2].isOpen());
+    		
+    		Queue<Integer> testPath = pathFinder.findShortestPath(this, SPAWN, SHELTER);
+    		if (!testPath.isEmpty()) {
+    			return;
+    		}
+    		
+    		//revert if blocked
+    		crosswalks[randVert1].setOpen(!crosswalks[randVert1].isOpen());
+    		crosswalks[randVert2].setOpen(!crosswalks[randVert2].isOpen());
+    	}
     }
 
     public int getNumberOfVertices() {

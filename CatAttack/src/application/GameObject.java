@@ -7,12 +7,12 @@ package application;
  */
 public class GameObject {
 	//current placement variables
-	private int x;
-	private int y;
+	private double x;
+	private double y;
 	
 	//starting placement
-	private int originalX = x;
-	private int originalY = y;
+	private double originalX = x;
+	private double originalY = y;
 	
 	public GameObject(int x, int y) {
 		this.x = x;
@@ -27,11 +27,11 @@ public class GameObject {
 		return "GameObject [x=" + x + ", y=" + y + "]";
 	}
 
-	public int getX() {
+	public double getX() {
 		return x;
 	}
 
-	public int getY() {
+	public double getY() {
 		return y;
 	}
 	
@@ -41,7 +41,7 @@ public class GameObject {
 		y = originalY;
 	}
 	
-	public void move(int xChange, int yChange) {
+	public void move(double xChange, double yChange) {
 		x += xChange;
 		y += yChange;
 	}
