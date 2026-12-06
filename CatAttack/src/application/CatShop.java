@@ -27,7 +27,7 @@ public class CatShop {
         }
     }
 
-    public int getMoneyOwned() {
+    public static int getMoneyOwned() {
         return moneyOwned;
     }
 	
