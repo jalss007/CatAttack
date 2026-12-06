@@ -20,7 +20,6 @@ import javafx.scene.shape.Line;
  * 
  * @author Helen Le & Jose Lopez
  */
-
 public class Main extends Application {
 	
 	//backend stuff
@@ -51,7 +50,6 @@ public class Main extends Application {
     private String draggedCatSpritePath;
     private int draggedCatCost;
     private int draggedCatRange;
-
     
 	@Override
 	public void start(Stage primaryStage) {

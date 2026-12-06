@@ -13,8 +13,8 @@
 <Pane fx:id="rootPane" maxHeight="768.0" maxWidth="1024.0" minHeight="768.0"
 	minWidth="1024.0" prefHeight="768.0" prefWidth="1024.0"
 	style="pane: #2b2d42;" styleClass="sidebar-pane"
-	stylesheets="@application/application.css"
-	xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+	stylesheets="@application/application.css" xmlns="http://javafx.com/javafx/26" 
+	xmlns:fx="http://javafx.com/fxml/1">
 	<children>
 		<BorderPane maxHeight="768.0" maxWidth="1024.0"
 			minHeight="768.0" minWidth="1024.0" prefHeight="768.0"

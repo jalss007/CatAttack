@@ -1,5 +1,6 @@
 package application;
 
+import java.util.ArrayList;
 import java.util.List;
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
@@ -24,13 +25,12 @@ public class GameController {
     private GameMap map;
     private PathFinder pathFinder;
 
-    private DogLovers enemy;
     private DogShelter shelter;
-
-    private ImageView enemySprite;
 
     private AnimationTimer gameLoop;
     private long lastTime = 0;
+    private List<DogLovers> enemies = new ArrayList<>();
+    private List<ImageView> enemySprites = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -39,16 +39,16 @@ public class GameController {
         map = new GameMap();
         pathFinder = new PathFinder();
         shelter = new DogShelter(true, 100, (int) map.getX(map.getShelterVertex()), (int) map.getY(map.getShelterVertex()));
-        spawnEnemy();
+        spawnEnemy(100, 10, 80);
         startGameLoop();
     }
 
-    private void spawnEnemy() {
-
+    private void spawnEnemy(int health, int attackPower, int speed) {
+    	final String basicDogLover = "/application/enemySprites/DogLover/Office_Character_1_01.png";
+    	
         int spawn = map.getSpawnVertex();
         int destination = map.getShelterVertex();
 
-        // Calculate the shortest route.
         Queue<Integer> route = pathFinder.findShortestPath(map, spawn, destination);
 
         if (route.isEmpty()) {
@@ -56,26 +56,31 @@ public class GameController {
             return;
         }
 
-        System.out.println("Enemy route: " + route);
+        ImageView newSprite = createNewEnemy(health, attackPower, speed, spawn, route, basicDogLover);
 
-        // Create enemy at the spawn.
-        enemy = new DogLovers(true, 100, 10, 80, (int) map.getX(spawn), (int) map.getY(spawn));
+        gameLayer.getChildren().add(newSprite);
 
-        // Assign its route.
-        enemy.setRoute(route, map);
-
-        Image enemyImage = new Image(getClass().getResourceAsStream("/application/enemySprites/DogLover/Office_Character_1_01.png"));
-        	enemySprite = new ImageView(enemyImage);
-
-        	enemySprite.setFitWidth(24);
-        	enemySprite.setFitHeight(24);
-        	enemySprite.setPreserveRatio(true);
-
-        	enemySprite.setLayoutX(enemy.getX() - 16);
-        	enemySprite.setLayoutY(enemy.getY() - 16);
-
-        	gameLayer.getChildren().add(enemySprite);
+        System.out.println("Spawned enemy with " + health + " health.");
     }
+
+	private ImageView createNewEnemy(int health, int attackPower, int speed, int spawn, Queue<Integer> route, String imagePath) {
+		// Create a new enemy with the requested stats.
+        DogLovers newEnemy = new DogLovers(true, health, attackPower, speed, (int) map.getX(spawn), (int) map.getY(spawn));
+        newEnemy.setRoute(route, map);
+        // Create its JavaFX sprite.
+        Image enemyImage = new Image(getClass().getResourceAsStream(imagePath));
+        ImageView newSprite = new ImageView(enemyImage);
+        newSprite.setFitWidth(24);
+        newSprite.setFitHeight(24);
+        newSprite.setPreserveRatio(true);
+        newSprite.setLayoutX(newEnemy.getX() - 10);
+        newSprite.setLayoutY(newEnemy.getY() + 10);
+
+        // Store both objects.
+        enemies.add(newEnemy);
+        enemySprites.add(newSprite);
+		return newSprite;
+	}
 
     private void startGameLoop() {
 
@@ -104,26 +109,35 @@ public class GameController {
 
     private void updateGame(double deltaTime) {
 
-        if (enemy == null || !enemy.isAlive()) {
-            return;
-        }
+        // Loop through all active enemies.
+        for (int i = enemies.size() - 1; i >= 0; i--) {
 
-        // Move enemy along its route.
-        boolean reachedShelter =
-            enemy.updateMovement(map, shelter, deltaTime);
+            DogLovers enemy = enemies.get(i);
+            ImageView enemySprite = enemySprites.get(i);
 
-        // Update the JavaFX sprite.
-        enemySprite.setLayoutX(enemy.getX() - 16);
-        enemySprite.setLayoutY(enemy.getY() - 16);
+            // Move this enemy.
+            boolean reachedShelter =
+                enemy.updateMovement(map, shelter, deltaTime);
 
-        if (reachedShelter) {
-            System.out.println("Enemy reached the shelter!");
+            // Update this enemy's sprite position.
+            enemySprite.setLayoutX(enemy.getX() - 10);
+            enemySprite.setLayoutY(enemy.getY() + 10);
 
-            System.out.println(
-                "Shelter health: " + shelterHealth()
-            );
+            // Check if enemy died or reached the shelter.
+            if (!enemy.isAlive()) {
 
-            gameLoop.stop();
+                if (reachedShelter) {
+                    System.out.println("Enemy reached the shelter!");
+                    System.out.println("Shelter health: " + shelterHealth());
+                }
+
+                // Remove sprite from the JavaFX game layer.
+                gameLayer.getChildren().remove(enemySprite);
+
+                // Remove enemy and sprite from their lists.
+                enemies.remove(i);
+                enemySprites.remove(i);
+            }
         }
     }
 
