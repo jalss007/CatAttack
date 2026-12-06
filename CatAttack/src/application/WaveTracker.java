@@ -3,8 +3,8 @@ package application;
 import edu.princeton.cs.algs4.Queue;
 
 /**
- * This class starts/ends waves and updates active enemies and player
- * money accordingly.
+ * This class starts/ends waves and updates active enemies and player money
+ * accordingly.
  * 
  * @author Helen Le, Jose Lopez
  */
@@ -12,17 +12,17 @@ public class WaveTracker {
 	private int timer;
 	private int waveCount;
 	private boolean timerRunning;
-	
-	private int enemiesToSpawn;
-	private int spawnDelayTicks;
-	private int ticksSinceLastSpawn;
-	
+
+	private double enemiesToSpawn;
+	private double spawnDelayTicks;
+	private double ticksSinceLastSpawn;
+
 	private final Queue<DogLovers> activeEnemies;
 	private Queue<Integer> currentRoute;
-	
+
 	private final GameMap gameMap;
 	private final PathFinder pathFinder;
-	
+
 	/**
 	 * @param timer
 	 * @param waveCount
@@ -35,7 +35,7 @@ public class WaveTracker {
 	 * @param gameMap
 	 * @param pathFinder
 	 */
-	public WaveTracker(int timer, int waveCount, GameMap gameMap,PathFinder pathFinder){
+	public WaveTracker(int timer, int waveCount, GameMap gameMap, PathFinder pathFinder) {
 		this.timer = timer;
 		this.waveCount = waveCount;
 		this.timerRunning = false;
@@ -48,103 +48,120 @@ public class WaveTracker {
 	public void startTimer() {
 		this.timerRunning = true;
 	}
-	
+
 	public void stopTimer() {
 		this.timerRunning = false;
 	}
-	
+
 	public void resetTimer() {
 		this.timer = 0;
 		this.ticksSinceLastSpawn = 0;
 	}
-	
+
 	/**
-	 * Starts next wave, queueing enemies, toggling crosswalks and recalculating Dijkstra
-	 * shortest path accordingly.
+	 * Starts next wave, queueing enemies, toggling crosswalks and recalculating
+	 * Dijkstra shortest path accordingly.
 	 */
 	public void addWave() {
 		waveCount++;
 		resetTimer();
 		startTimer();
-		
-		//Toggle crosswalks
+
+		// Toggle crosswalks
 		gameMap.updateCrosswalksForRound(waveCount, pathFinder);
-		currentRoute = pathFinder.findShortestPath(gameMap, 
-				gameMap.getSpawnVertex(), gameMap.getShelterVertex());
-		
-		//scaling enemies per wave
+		currentRoute = pathFinder.findShortestPath(gameMap, gameMap.getSpawnVertex(), gameMap.getShelterVertex());
+
+		// scaling enemies per wave
 		enemiesToSpawn = 4 + (waveCount * 2);
-		spawnDelayTicks = Math.max(15, 60 - (waveCount * 3));
+		spawnDelayTicks = Math.max(0.5, 2.0 - (waveCount * 0.15));
 		ticksSinceLastSpawn = spawnDelayTicks;
 	}
-	
-	public void update(DogShelter shelter) {
+
+	public void update(DogShelter shelter, double deltaTime) {
+
 		if (!timerRunning) {
 			return;
 		}
-		
-		timer++;
-		ticksSinceLastSpawn++;
-		
-		//spawn next enemy incrementally
+
+		timer += deltaTime;
+		ticksSinceLastSpawn += deltaTime;
+
+		// Spawn enemies at intervals.
 		if (enemiesToSpawn > 0 && ticksSinceLastSpawn >= spawnDelayTicks) {
+
 			spawnEnemy();
+
 			enemiesToSpawn--;
+
 			ticksSinceLastSpawn = 0;
 		}
-		
-		//moving enemies
+
+		// Update active enemies.
 		int currentCount = activeEnemies.size();
+
 		for (int i = 0; i < currentCount; i++) {
+
 			DogLovers enemy = activeEnemies.dequeue();
+
+			// Reward the player if a tower killed the enemy.
 			if (!enemy.isAlive() && !enemy.hasReachedBase()) {
-				CatShop.earn(10); //earn 10 when enemy is killed
+
+				CatShop.earn(10);
+
 			} else {
-				enemy.updateMovement(gameMap, shelter, 1.0);
-				if(enemy.isAlive()) {
+
+				enemy.updateMovement(gameMap, shelter, deltaTime);
+
+				if (enemy.isAlive()) {
 					activeEnemies.enqueue(enemy);
 				}
 			}
 		}
+
+		// End wave when all enemies have spawned and are gone.
 		if (enemiesToSpawn == 0 && activeEnemies.isEmpty()) {
+
 			stopTimer();
-			CatShop.earn(25 + (waveCount * 5)); //money for completing a round
+
+			CatShop.earn(25 + (waveCount * 5));
+
+			System.out.println("Wave " + waveCount + " completed!");
 		}
 	}
-	
+
 	private void spawnEnemy() {
-		//spawn at start
+		// spawn at start
 		int spawnVertex = gameMap.getSpawnVertex();
 		int startX = (int) gameMap.getX(spawnVertex);
 		int startY = (int) gameMap.getY(spawnVertex);
-		
-		//spawn with health and stats
+
+		// spawn with health and stats
 		int health = 50 + (waveCount * 10);
 		int attackPower = 10 + (waveCount * 2);
-		int speed = 2;
-		
+		int speed = 80;
+
 		DogLovers enemy = new DogLovers(true, health, attackPower, speed, startX, startY);
 		enemy.setRoute(currentRoute, gameMap);
 		activeEnemies.enqueue(enemy);
 	}
-	
-	public int getTimer() {
-        return timer;
-    }
 
-    public int getWaveCount() {
-        return waveCount;
-    }
+	public double getTimer() {
+		return timer;
+	}
 
-    public boolean isTimerRunning() {
-        return timerRunning;
-    }
+	public int getWaveCount() {
+		return waveCount;
+	}
 
-    public Iterable<DogLovers> getActiveEnemies() {
-        return activeEnemies;
-    }
+	public boolean isTimerRunning() {
+		return timerRunning;
+	}
 
-    public Iterable<Integer> getCurrentRoute() {
-        return currentRoute;
-    }
+	public Iterable<DogLovers> getActiveEnemies() {
+		return activeEnemies;
+	}
+
+	public Iterable<Integer> getCurrentRoute() {
+		return currentRoute;
+	}
 }
