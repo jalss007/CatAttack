@@ -1,5 +1,7 @@
 package application;
 
+import javafx.scene.image.ImageView;
+
 /**
  * Class used for shared functionality across our game objects. 
  * 
@@ -14,12 +16,27 @@ public class GameObject {
 	private double originalX = x;
 	private double originalY = y;
 	
+	//access to sprite images
+	private ImageView spriteView;
+		
 	public GameObject(double x, double y) {
 		this.x = x;
 		this.y = y;
 		
 		this.originalX = x;
 		this.originalY = y;
+	}
+	
+	public void setSpriteView(ImageView spriteView) {
+		this.spriteView = spriteView;
+		if (this.spriteView != null) {
+			this.spriteView.setLayoutX(x);
+			this.spriteView.setLayoutY(y);
+		}
+	}
+	
+	public ImageView getSpriteView() {
+		return spriteView;
 	}
 
 	@Override
@@ -44,5 +61,9 @@ public class GameObject {
 	public void move(double xChange, double yChange) {
 		x += xChange;
 		y += yChange;
+		if (spriteView != null) {
+			spriteView.setLayoutX(x);
+			spriteView.setLayoutY(y);
+		}
 	}
 }
