@@ -121,20 +121,24 @@ public class Main extends Application {
 		dragPreviewView.setFitWidth(48);
 		dragPreviewView.setFitHeight(48);
 		dragPreviewView.setPreserveRatio(true);
+		dragPreviewView.setOpacity(0.75);
+		dragPreviewView.setMouseTransparent(true);
+		
 		updateDragPosition(event.getSceneX(), event.getSceneY());
+		rootPane.getChildren().add(dragPreviewView);
     }
     
     @FXML private void handleCatDragging(MouseEvent event) {
-    	if (dragPreviewView == null) {
-    		return;
+    	if (dragPreviewView != null) {
+    		updateDragPosition(event.getSceneX(), event.getSceneY());
     	}
-    	updateDragPosition(event.getSceneX(), event.getSceneY());
     }
     
     @FXML private void handleCatDragRelease(MouseEvent event) {
     	if (dragPreviewView == null) {
     		return;
     	}
+    	rootPane.getChildren().remove(dragPreviewView);
     	dragPreviewView = null;
     	
     	Point2D dropPoint = mapPane.sceneToLocal(event.getSceneX(), event.getSceneY());
@@ -145,12 +149,14 @@ public class Main extends Application {
     		
     		Cat newCat = new Cat(x,y,20,30,draggedCatRange,draggedCatType,draggedCatCost,true,100);
     		ImageView catView = new ImageView(new Image(getClass().getResourceAsStream(draggedCatSpritePath)));
-    		catView.setFitWidth(48);
-			catView.setFitHeight(48);
+    		catView.setFitWidth(40);
+			catView.setFitHeight(40);
 			catView.setPreserveRatio(true);
+			
+			newCat.setSpriteView(catView);
 			catView.setLayoutX(x - 24);
 			catView.setLayoutY(y - 24);
-			newCat.setSpriteView(catView);
+			
 			mapPane.getChildren().add(catView);
 			placedCats.add(newCat);
     	}
