@@ -13,6 +13,8 @@ public class Cat extends GameObject{
 
 	private String attackType;
 	
+	private double cooldownTimer = 0;
+	
 	//shop relevant
 	private int cost;
 	private boolean owned;
@@ -30,6 +32,35 @@ public class Cat extends GameObject{
 		this.upgradeCost = upgradeCost;
 	}
 
+	/**
+	 * Checks for enemies in range and attacks according to cooldown.
+	 * 
+	 * @param activeEnemies
+	 * @param deltaTime
+	 * @return
+	 */
+	public DogLovers attack(Iterable<DogLovers> activeEnemies, double deltaTime) {
+		if (!owned) {
+			return null;
+		}
+		
+		if (cooldownTimer > 0) {
+			cooldownTimer -= deltaTime;
+			return null;
+		}
+		for (DogLovers enemy: activeEnemies) {
+			if (!enemy.isAlive()) {
+				continue;
+			}
+			double distance = Math.hypot(enemy.getX() - getX(), enemy.getY() - getY());
+			if (distance <= attackRange) {
+				enemy.damageTaken(attackPower);
+				cooldownTimer = Math.max(0.2, 1.5 - (attackSpeed * 0.03));
+				return enemy;
+			}
+		}
+		return null;
+	}
 /**
  * removes cat from the game and returns the player money
  */
@@ -51,7 +82,7 @@ public class Cat extends GameObject{
 		attackSpeed += (attackSpeed*0.5);
 		attackRange += (attackRange*0.5);
 		upgradeCost += 5;
-		CatShop.spend(cost);
+		CatShop.spend(upgradeCost);
 	}
 	
 	/**

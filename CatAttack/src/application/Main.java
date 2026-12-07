@@ -11,12 +11,16 @@ import java.util.Set;
 import edu.princeton.cs.algs4.Bag;
 import javafx.scene.input.MouseEvent;
 import javafx.animation.AnimationTimer;
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.application.Application;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -27,6 +31,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
 import javafx.scene.control.ProgressBar;
 
 /**
@@ -230,6 +235,9 @@ public class Main extends Application {
 
 		// Update enemy spawning and movement
 		waveTracker.update(shelter, deltaTime);
+		
+		//update money throughout waves
+		updateGameLabels();
 
 		// Update the enemy sprites
 		updateEnemySprites();
@@ -242,8 +250,131 @@ public class Main extends Application {
 		
 		// Updates shelter health bar
 		updateShelterHealth();
+		
+		//updates cat attacking
+		updateCatAttacks(deltaTime);
 	}
 
+	private void updateCatAttacks(double deltaTime) {
+		for (Cat cat : placedCats) {
+			DogLovers hitEnemy = cat.attack(waveTracker.getActiveEnemies(), deltaTime);
+			if (hitEnemy != null) {
+				playAttackCue(cat, hitEnemy);
+			}
+		}
+	}
+	
+	private void playAttackCue(Cat cat, DogLovers enemy) {
+		double startX = cat.getX();
+		double startY = cat.getY();
+		double endX = enemy.getX();
+		double endY = enemy.getY();
+		String type = cat.getAttackType();
+		
+		if (cat.getSpriteView() != null) {
+			ScaleTransition pop = new ScaleTransition(Duration.millis(120), cat.getSpriteView());
+			pop.setFromX(1.25);
+			pop.setFromY(1.25);
+			pop.setToX(1.0);
+			pop.setToY(1.0);
+			pop.play();
+		}
+
+		// visual SFX by cat type
+		if ("CryingCat".equals(type)) {
+			// projectile
+			Circle tear = new Circle(startX, startY, 5, Color.DEEPSKYBLUE);
+			tear.setStroke(Color.WHITE);
+			tear.setMouseTransparent(true);
+			mapPane.getChildren().add(tear);
+
+			TranslateTransition fly = new TranslateTransition(Duration.millis(150), tear);
+			fly.setToX(endX - startX);
+			fly.setToY(endY - startY);
+			fly.setOnFinished(e -> mapPane.getChildren().remove(tear));
+			fly.play();
+
+		} else if ("SurprisedCat".equals(type)) {
+			// beam
+			Line beam = new Line(startX, startY, endX, endY);
+			beam.setStroke(Color.GOLD);
+			beam.setStrokeWidth(4.0);
+			beam.setMouseTransparent(true);
+			mapPane.getChildren().add(beam);
+
+			FadeTransition fade = new FadeTransition(Duration.millis(140), beam);
+			fade.setFromValue(1.0);
+			fade.setToValue(0.0);
+			fade.setOnFinished(e -> mapPane.getChildren().remove(beam));
+			fade.play();
+
+		} else if ("SleepingCat".equals(type)) {
+			// wave ring
+			Circle wave = new Circle(startX, startY, 15);
+			wave.setFill(Color.TRANSPARENT);
+			wave.setStroke(Color.MEDIUMPURPLE);
+			wave.setStrokeWidth(3.0);
+			wave.setMouseTransparent(true);
+			mapPane.getChildren().add(wave);
+
+			ScaleTransition expand = new ScaleTransition(Duration.millis(250), wave);
+			expand.setToX(cat.getAttackRange() / 15.0);
+			expand.setToY(cat.getAttackRange() / 15.0);
+
+			FadeTransition fade = new FadeTransition(Duration.millis(250), wave);
+			fade.setFromValue(0.9);
+			fade.setToValue(0.0);
+			fade.setOnFinished(e -> mapPane.getChildren().remove(wave));
+
+			expand.play();
+			fade.play();
+
+		} else {
+			// BoxCat heart
+			Label heart = new Label("♥");
+			heart.setStyle("-fx-text-fill: crimson; -fx-font-size: 22px; -fx-font-weight: bold;");
+			heart.setLayoutX(endX - 8);
+			heart.setLayoutY(endY - 14);
+			heart.setMouseTransparent(true);
+			mapPane.getChildren().add(heart);
+
+			ScaleTransition grow = new ScaleTransition(Duration.millis(220), heart);
+			grow.setFromX(0.6);
+			grow.setFromY(0.6);
+			grow.setToX(1.3);
+			grow.setToY(1.3);
+
+			TranslateTransition floatHeart = new TranslateTransition(Duration.millis(220), heart);
+			floatHeart.setByY(-18);
+
+			FadeTransition fadeHeart = new FadeTransition(Duration.millis(220), heart);
+			fadeHeart.setFromValue(1.0);
+			fadeHeart.setToValue(0.0);
+			fadeHeart.setOnFinished(e -> mapPane.getChildren().remove(heart));
+
+			grow.play();
+			floatHeart.play();
+			fadeHeart.play();
+		}
+
+		Label dmgText = new Label("-" + cat.getAttackPower());
+		dmgText.setStyle("-fx-text-fill: #ffeb3b; -fx-font-weight: bold; -fx-font-size: 11px; -fx-effect: dropshadow(one-pass-box, black, 2, 1.0, 0, 0);");
+		dmgText.setLayoutX(endX - 10);
+		dmgText.setLayoutY(endY - 30);
+		dmgText.setMouseTransparent(true);
+		mapPane.getChildren().add(dmgText);
+
+		TranslateTransition floatUp = new TranslateTransition(Duration.millis(350), dmgText);
+		floatUp.setByY(-20);
+
+		FadeTransition fadeText = new FadeTransition(Duration.millis(350), dmgText);
+		fadeText.setFromValue(1.0);
+		fadeText.setToValue(0.0);
+		fadeText.setOnFinished(e -> mapPane.getChildren().remove(dmgText));
+
+		floatUp.play();
+		fadeText.play();
+	}
 	private void updateEnemySprites() {
 
 		Set<DogLovers> activeEnemies = new HashSet<>();
