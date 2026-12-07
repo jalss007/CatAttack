@@ -37,7 +37,7 @@ import javafx.scene.control.ProgressBar;
 public class Main extends Application {
 
 	// backend stuff
-	private int startingShelterHealth = 500000; // Should be 500 when actually playing, can be set higher for testing
+	private int startingShelterHealth = 5; // Should be 500 when actually playing, can be set higher for testing
 	private boolean gameOver = false;
 	private boolean gameWon = false;
 	private GameMap gameMap;
@@ -599,7 +599,8 @@ public class Main extends Application {
 
 	    if (!gameWon
 	            && waveTracker.getWaveCount() == 20
-	            && waveTracker.isBossDefeated()) {
+	            && waveTracker.isBossDefeated()
+	    		&& shelter.getHealth() > 0){
 
 	        System.out.println("VICTORY CONDITION MET!");
 
