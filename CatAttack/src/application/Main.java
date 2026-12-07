@@ -37,7 +37,7 @@ import javafx.scene.control.ProgressBar;
 public class Main extends Application {
 
 	// backend stuff
-	private int startingShelterHealth = 5; // Should be 500 when actually playing, can be set higher for testing
+	private int startingShelterHealth = 0; // Should be 500 when actually playing, can be set higher for testing
 	private boolean gameOver = false;
 	private boolean gameWon = false;
 	private GameMap gameMap;
@@ -125,22 +125,22 @@ public class Main extends Application {
 
 		if (source == boxCatBtn) {
 			draggedCatType = "BoxCat";
-			draggedCatSpritePath = "/application/towerSprites/BoxCat/Box3_01.png";
+			draggedCatSpritePath = "/application/towerSprites/boxCat.gif";
 			draggedCatCost = 200;
 			draggedCatRange = 140;
 		} else if (source == cryingCatBtn) {
 			draggedCatType = "CryingCat";
-			draggedCatSpritePath = "/application/towerSprites/CryingCat/FreeSprites_01.png";
+			draggedCatSpritePath = "/application/towerSprites/cryingCat.gif";
 			draggedCatCost = 200;
 			draggedCatRange = 150;
 		} else if (source == surprisedCatBtn) {
 			draggedCatType = "SurprisedCat";
-			draggedCatSpritePath = "/application/towerSprites/SurpriseCat/FreeSprites_05.png";
+			draggedCatSpritePath = "/application/towerSprites/surprisedCat.gif";
 			draggedCatCost = 200;
 			draggedCatRange = 160;
 		} else if (source == sleepingCatBtn) {
 			draggedCatType = "SleepingCat";
-			draggedCatSpritePath = "/application/towerSprites/SleepingCat/FreeSprites_10.png";
+			draggedCatSpritePath = "/application/towerSprites/sleepingCat.gif";
 			draggedCatCost = 200;
 			draggedCatRange = 120;
 		} else {
