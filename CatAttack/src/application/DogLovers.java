@@ -1,8 +1,6 @@
 package application;
 
 import edu.princeton.cs.algs4.Queue;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Contains properties and methods of enemy units as DogLovers

@@ -83,18 +83,24 @@ public class WaveTracker {
 	 * Dijkstra shortest path accordingly.
 	 */
 	public void addWave() {
-		waveCount++;
-		resetTimer();
-		startTimer();
+	    waveCount++;
+	    resetTimer();
+	    startTimer();
 
-		// Toggle crosswalks
-		gameMap.updateCrosswalksForRound(waveCount, pathFinder);
-		currentRoute = pathFinder.findShortestPath(gameMap, gameMap.getSpawnVertex(), gameMap.getShelterVertex());
+	    // Toggle crosswalks
+	    gameMap.updateCrosswalksForRound(waveCount, pathFinder);
 
-		// scaling enemies per wave
-		enemiesToSpawn = 4 + (waveCount * 2);
-		spawnDelayTicks = Math.max(0.5, 2.0 - (waveCount * 0.15));
-		ticksSinceLastSpawn = spawnDelayTicks;
+	    currentRoute = pathFinder.findShortestPath(
+	        gameMap,
+	        gameMap.getSpawnVertex(),
+	        gameMap.getShelterVertex()
+	    );
+	    System.out.println("Wave " + waveCount + " route: " + currentRoute);
+	    
+	    // scaling enemies per wave
+	    enemiesToSpawn = 4 + (waveCount * 2);
+	    spawnDelayTicks = Math.max(0.5, 2.0 - (waveCount * 0.15));
+	    ticksSinceLastSpawn = spawnDelayTicks;
 	}
 
 	public void update(DogShelter shelter, double deltaTime) {

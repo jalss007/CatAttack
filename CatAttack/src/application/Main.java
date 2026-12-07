@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 
 import edu.princeton.cs.algs4.Bag;
-import edu.princeton.cs.algs4.Queue;
 import javafx.scene.input.MouseEvent;
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
@@ -26,7 +25,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Line;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.control.ProgressBar;
 
 /**
@@ -37,6 +37,7 @@ import javafx.scene.control.ProgressBar;
 public class Main extends Application {
 
 	// backend stuff
+	private int startingShelterHealth = 0; // Should be 500 when actually playing, can be set higher for testing
 	private boolean gameOver = false;
 	private GameMap gameMap;
 	private PathFinder pathFinder;
@@ -44,14 +45,11 @@ public class Main extends Application {
 	private DogShelter shelter;
 	private CatShop shop;
 	private Bag<Cat> placedCats;
-	private Line[] crosswalkLines;
-	private Image dogLoverSprite;
 	private AnimationTimer gameLoop;
-	private List<DogLovers> enemies = new ArrayList<>();
-	private List<ImageView> enemySprites = new ArrayList<>();
 	private Map<DogLovers, ImageView> enemyViews = new HashMap<>();
 	private Map<DogLovers, Label> enemyNameLabels = new HashMap<>();
 	private Map<DogLovers, Label> enemyHealthLabels = new HashMap<>();
+	private List<Circle> crosswalkIndicators = new ArrayList<>();
 
 	// buttons and game fields
 	@FXML
@@ -108,11 +106,11 @@ public class Main extends Application {
 		gameMap = new GameMap();
 		pathFinder = new PathFinder();
 		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
-		shelter = new DogShelter(true, 500, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
+		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
 		shop = new CatShop(600);
 		placedCats = new Bag<>();
 		
-		drawCrosswalkIndicators();
+		createCrosswalkIndicators();
 		setShelterLabels();
 		startGameLoop();
 		updateGameLabels();
@@ -210,12 +208,19 @@ public class Main extends Application {
 
 	@FXML
 	private void handleStartWave() {
-		if (!waveTracker.isTimerRunning()) {
-			waveTracker.addWave();
-			updateGameLabels();
 
-			System.out.println("Starting wave " + waveTracker.getWaveCount());
-		}
+	    if (!waveTracker.isTimerRunning()) {
+
+	        waveTracker.addWave();
+
+	        updateCrosswalkVisuals();
+
+	        updateGameLabels();
+	        
+	        updateCrosswalkVisuals();
+
+	        System.out.println("Starting wave " + waveTracker.getWaveCount());
+	    }
 	}
 
 	private void updateGame(double deltaTime) {
@@ -326,14 +331,6 @@ public class Main extends Application {
 		}
 	}
 
-	private void drawCrosswalkIndicators() {
-		// TODO
-	}
-
-	private void updateCrosswalkVisuals() {
-		// TODO
-	}
-
 	private void updateGameLabels() {
 		waveLabel.setText("Wave: " + waveTracker.getWaveCount());
 		moneyLabel.setText("Money: $" + shop.getMoneyOwned());
@@ -404,13 +401,27 @@ public class Main extends Application {
 	}
 	
 	private void showGameOverScreen() {
-
 	    gameOverBox = new VBox(20);
 
 	    Label gameOverLabel = new Label("GAME OVER!");
+	    gameOverLabel.setStyle(
+	        "-fx-text-fill: #ff4d4d;" +      
+	        "-fx-font-size: 32px;" +
+	        "-fx-font-weight: bold;"
+	    );
+
 	    Label messageLabel = new Label("Your Shelter Has Fallen!");
+	    messageLabel.setStyle(
+	        "-fx-text-fill: white;" +        
+	        "-fx-font-size: 18px;"
+	    );
 
 	    Button restartButton = new Button("Restart Game");
+	    restartButton.setStyle(
+	        "-fx-font-size: 16px;" +
+	        "-fx-font-weight: bold;" +
+	        "-fx-padding: 10 20 10 20;"
+	    );
 
 	    gameOverBox.getChildren().addAll(
 	        gameOverLabel,
@@ -419,11 +430,20 @@ public class Main extends Application {
 	    );
 
 	    gameOverBox.setAlignment(Pos.CENTER);
-	    gameOverBox.setStyle("-fx-background-color: rgba(0,0,0,0.85);");
-	    gameOverBox.setLayoutX(500);
-	    gameOverBox.setLayoutY(400);
+	    gameOverBox.setStyle(
+	        "-fx-background-color: rgba(0, 0, 0, 0.9);" +
+	        "-fx-padding: 30 40 30 40;" +   
+	        "-fx-background-radius: 12;" +
+	        "-fx-border-color: white;" +
+	        "-fx-border-width: 2;" +
+	        "-fx-border-radius: 12;"
+	    );
+
+	    gameOverBox.setLayoutX(360);
+	    gameOverBox.setLayoutY(280);
 
 	    mapPane.getChildren().add(gameOverBox);
+	    gameOverBox.toFront(); 
 
 	    restartButton.setOnAction(event -> restartGame());
 	}
@@ -498,6 +518,48 @@ public class Main extends Application {
 	    startGameLoop();
 
 	    System.out.println("Game successfully restarted!");
+	}
+	
+	private void createCrosswalkIndicators() {
+
+	    crosswalkIndicators.clear();
+
+	    for (Crosswalk crosswalk : gameMap.getCrosswalks()) {
+
+	        double x1 = gameMap.getX(crosswalk.getFromVertex());
+	        double y1 = gameMap.getY(crosswalk.getFromVertex());
+
+	        double x2 = gameMap.getX(crosswalk.getToVertex());
+	        double y2 = gameMap.getY(crosswalk.getToVertex());
+
+	        // Position indicator halfway between intersections.
+	        double centerX = (x1 + x2) / 2;
+	        double centerY = (y1 + y2) / 2;
+
+	        Circle indicator = new Circle(centerX, centerY, 7);
+
+	        indicator.setStroke(Color.BLACK);
+	        indicator.setStrokeWidth(1);
+
+	        crosswalkIndicators.add(indicator);
+	        mapPane.getChildren().add(indicator);
+	    }
+
+	    updateCrosswalkVisuals();
+	}
+	
+	private void updateCrosswalkVisuals() {
+
+	    Crosswalk[] crosswalks = gameMap.getCrosswalks();
+
+	    for (int i = 0; i < crosswalks.length; i++) {
+
+	        if (crosswalks[i].isOpen()) {
+	            crosswalkIndicators.get(i).setFill(Color.LIMEGREEN);
+	        } else {
+	            crosswalkIndicators.get(i).setFill(Color.RED);
+	        }
+	    }
 	}
 
 	public static void main(String[] args) {
