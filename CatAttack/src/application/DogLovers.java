@@ -21,6 +21,7 @@ public class DogLovers extends GameObject{
 	private double exactY;
 	private String enemyName;
 	private String spritePath;
+	private boolean boss = false;
 	
 	public DogLovers(boolean alive, int health, int attackPower, int speed, int x, int y) {
 		super(x, y);
@@ -91,7 +92,7 @@ public class DogLovers extends GameObject{
 	                targetVertex = -1;
 	                reachedBase = true;
 
-	                shelter.loseHealth(health);
+	                shelter.loseHealth(attackPower);
 	                alive = false;
 
 	                break;
@@ -210,6 +211,14 @@ public class DogLovers extends GameObject{
 
 	public void setSpritePath(String spritePath) {
 	    this.spritePath = spritePath;
+	}
+	
+	public boolean isBoss() {
+	    return boss;
+	}
+	
+	public void setBoss(boolean boss) {
+	    this.boss = boss;
 	}
 	
 }

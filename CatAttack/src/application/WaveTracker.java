@@ -16,6 +16,7 @@ public class WaveTracker {
 	private double enemiesToSpawn;
 	private double spawnDelayTicks;
 	private double ticksSinceLastSpawn;
+	private boolean bossDefeated = false;
 
 	private final Queue<DogLovers> activeEnemies;
 	private Queue<Integer> currentRoute;
@@ -25,23 +26,13 @@ public class WaveTracker {
 
 	// Enemy sprites and titles.
 	private int enemySpawnCount = 0;
-	private final String[] enemyNames = { 
-			"Cat Disliker", 
-			"Cat Hater", 
-			"Dog Adorer", 
-			"Dog Enthusiast", 
-			"Dog Larper",
-			"Dog Lover", 
-			"Ultimate Dog Lover" };
+	private final String[] enemyNames = { "Cat Disliker", "Cat Hater", "Dog Adorer", "Dog Enthusiast", "Dog Larper",
+			"Dog Lover", "Ultimate Dog Lover" };
 
-	private final String[] enemySprites = { 
-			"/application/enemySprites/catDisliker.png",
-			"/application/enemySprites/catHater.png", 
-			"/application/enemySprites/dogAdorer.png",
-			"/application/enemySprites/dogEnthusiast.png", 
-			"/application/enemySprites/dogLarper.png",
-			"/application/enemySprites/dogLover.png",
-			"/application/enemySprites/ultimateDogLover.png" };
+	private final String[] enemySprites = { "/application/enemySprites/catDisliker.png",
+			"/application/enemySprites/catHater.png", "/application/enemySprites/dogAdorer.png",
+			"/application/enemySprites/dogEnthusiast.png", "/application/enemySprites/dogLarper.png",
+			"/application/enemySprites/dogLover.png", "/application/enemySprites/ultimateDogLover.png" };
 
 	/**
 	 * @param timer
@@ -83,24 +74,26 @@ public class WaveTracker {
 	 * Dijkstra shortest path accordingly.
 	 */
 	public void addWave() {
-	    waveCount++;
-	    resetTimer();
-	    startTimer();
+		waveCount++;
+		resetTimer();
+		startTimer();
 
-	    // Toggle crosswalks
-	    gameMap.updateCrosswalksForRound(waveCount, pathFinder);
+		// Toggle crosswalks
+		gameMap.updateCrosswalksForRound(waveCount, pathFinder);
 
-	    currentRoute = pathFinder.findShortestPath(
-	        gameMap,
-	        gameMap.getSpawnVertex(),
-	        gameMap.getShelterVertex()
-	    );
-	    System.out.println("Wave " + waveCount + " route: " + currentRoute);
-	    
-	    // scaling enemies per wave
-	    enemiesToSpawn = 4 + (waveCount * 2);
-	    spawnDelayTicks = Math.max(0.5, 2.0 - (waveCount * 0.15));
-	    ticksSinceLastSpawn = spawnDelayTicks;
+		currentRoute = pathFinder.findShortestPath(gameMap, gameMap.getSpawnVertex(), gameMap.getShelterVertex());
+		System.out.println("Wave " + waveCount + " route: " + currentRoute);
+
+		// Level 20 is the final boss wave.
+		if (waveCount == 20) {
+			enemiesToSpawn = 1;
+			bossDefeated = false;
+		} else {
+			enemiesToSpawn = 4 + (waveCount * 2);
+		}
+
+		spawnDelayTicks = Math.max(0.5, 2.0 - (waveCount * 0.15));
+		ticksSinceLastSpawn = spawnDelayTicks;
 	}
 
 	public void update(DogShelter shelter, double deltaTime) {
@@ -127,33 +120,41 @@ public class WaveTracker {
 
 		for (int i = 0; i < currentCount; i++) {
 
-			DogLovers enemy = activeEnemies.dequeue();
+		    DogLovers enemy = activeEnemies.dequeue();
 
-			// Reward the player if a tower killed the enemy.
-			if (!enemy.isAlive() && !enemy.hasReachedBase()) {
+		    if (!enemy.isAlive()) {
 
-				CatShop.earn(10);
+		        System.out.println("Enemy removed: " + enemy.getEnemyName());
 
-			} else {
+		        if (enemy.isBoss()) {
+		            bossDefeated = true;
+		            System.out.println("BOSS CLEARED!");
+		        }
 
-				enemy.updateMovement(gameMap, shelter, deltaTime);
+		        CatShop.earn(20);
 
-				if (enemy.isAlive()) {
-					activeEnemies.enqueue(enemy);
-				}
+		    } else {
+
+		        enemy.updateMovement(gameMap, shelter, deltaTime);
+
+		        if (enemy.isAlive()) {
+		            activeEnemies.enqueue(enemy);
+		        } else if (enemy.isBoss()) {
+		            bossDefeated = true;
+		            System.out.println("BOSS CLEARED!");
+		        }
+		    }
+		}
+			// End wave when all enemies have spawned and are gone.
+			if (enemiesToSpawn == 0 && activeEnemies.isEmpty()) {
+
+				stopTimer();
+
+				CatShop.earn(25 + (waveCount * 5));
+
+				System.out.println("Wave " + waveCount + " completed!");
 			}
 		}
-
-		// End wave when all enemies have spawned and are gone.
-		if (enemiesToSpawn == 0 && activeEnemies.isEmpty()) {
-
-			stopTimer();
-
-			CatShop.earn(25 + (waveCount * 5));
-
-			System.out.println("Wave " + waveCount + " completed!");
-		}
-	}
 
 	private void spawnEnemy() {
 
@@ -162,24 +163,36 @@ public class WaveTracker {
 		int startX = (int) gameMap.getX(spawnVertex);
 		int startY = (int) gameMap.getY(spawnVertex);
 
-		int health = 50 + (waveCount * 10);
-		int attackPower = 10 + (waveCount * 2);
-		int speed = 80;
+		DogLovers enemy;
 
-		// Select enemy sprite and name.
-		int type = enemySpawnCount % enemySprites.length;
-		enemySpawnCount++;
+		// FINAL BOSS: LEVEL 20
+		if (waveCount == 20) {
 
-		DogLovers enemy = new DogLovers(true, health, attackPower, speed, startX, startY);
+			enemy = new DogLovers(true, 2500, // Health
+					100, // Shelter attack power
+					45, // Movement speed
+					startX, startY);
 
-		// Assign enemy information.
-		enemy.setEnemyName(enemyNames[type]);
-		enemy.setSpritePath(enemySprites[type]);
+			enemy.setEnemyName("ULTIMATE GOOD BOY");
+			enemy.setSpritePath("/application/enemySprites/Ultimate Good Boy.gif");
+			enemy.setBoss(true);
 
-		// Assign movement route.
+		} else {
+
+			int health = 50 + (waveCount * 10);
+			int attackPower = 10 + (waveCount * 2);
+			int speed = 80;
+
+			int type = enemySpawnCount % enemySprites.length;
+			enemySpawnCount++;
+
+			enemy = new DogLovers(true, health, attackPower, speed, startX, startY);
+
+			enemy.setEnemyName(enemyNames[type]);
+			enemy.setSpritePath(enemySprites[type]);
+		}
+
 		enemy.setRoute(currentRoute, gameMap);
-
-		// Add enemy to active queue.
 		activeEnemies.enqueue(enemy);
 
 		System.out.println("SPAWNED: " + enemy.getEnemyName() + " | HP: " + enemy.getHealth());
@@ -203,5 +216,9 @@ public class WaveTracker {
 
 	public Iterable<Integer> getCurrentRoute() {
 		return currentRoute;
+	}
+
+	public boolean isBossDefeated() {
+		return bossDefeated;
 	}
 }

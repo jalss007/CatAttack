@@ -37,8 +37,9 @@ import javafx.scene.control.ProgressBar;
 public class Main extends Application {
 
 	// backend stuff
-	private int startingShelterHealth = 0; // Should be 500 when actually playing, can be set higher for testing
+	private int startingShelterHealth = 500000; // Should be 500 when actually playing, can be set higher for testing
 	private boolean gameOver = false;
+	private boolean gameWon = false;
 	private GameMap gameMap;
 	private PathFinder pathFinder;
 	private WaveTracker waveTracker;
@@ -76,6 +77,8 @@ public class Main extends Application {
 	private ProgressBar shelterHealthBar;
 	@FXML
 	private VBox gameOverBox;
+	@FXML
+	private VBox winBox;
 
 	// drag and drop
 	private ImageView dragPreviewView;
@@ -105,7 +108,7 @@ public class Main extends Application {
 	public void initialize() {
 		gameMap = new GameMap();
 		pathFinder = new PathFinder();
-		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
+		waveTracker = new WaveTracker(0, 19, gameMap, pathFinder);
 		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
 		shop = new CatShop(600);
 		placedCats = new Bag<>();
@@ -225,14 +228,17 @@ public class Main extends Application {
 
 	private void updateGame(double deltaTime) {
 
-		// Update enemy spawning and movement.
+		// Update enemy spawning and movement
 		waveTracker.update(shelter, deltaTime);
 
-		// Update the enemy sprites.
+		// Update the enemy sprites
 		updateEnemySprites();
 		
 		// Checks if game has ended
 		checkGameOver();
+		
+		// Checks if player has won
+		checkVictory();
 		
 		// Updates shelter health bar
 		updateShelterHealth();
@@ -255,13 +261,25 @@ public class Main extends Application {
 
 				sprite = new ImageView(enemyImage);
 
-				sprite.setFitWidth(32);
-				sprite.setFitHeight(32);
+				if (enemy.isBoss()) {
+
+				    sprite.setFitWidth(90);
+				    sprite.setFitHeight(90);
+
+				    sprite.setTranslateX(-45);
+				    sprite.setTranslateY(-45);
+
+				} else {
+
+				    sprite.setFitWidth(32);
+				    sprite.setFitHeight(32);
+
+				    sprite.setTranslateX(-16);
+				    sprite.setTranslateY(-16);
+				}
+
 				sprite.setPreserveRatio(true);
 				sprite.setMouseTransparent(true);
-
-				sprite.setTranslateX(-16);
-				sprite.setTranslateY(-16);
 
 				enemy.setSpriteView(sprite);
 
@@ -491,11 +509,26 @@ public class Main extends Application {
 	        mapPane.getChildren().remove(gameOverBox);
 	        gameOverBox = null;
 	    }
+	    
+	 // Remove the victory screen.
+	    if (winBox != null) {
+	        mapPane.getChildren().remove(winBox);
+	        winBox = null;
+	    }
+
+	    gameWon = false;
 
 	    // Reset game state.
 	    gameOver = false;
+	    
+	    for (Circle indicator : crosswalkIndicators) {
+	        mapPane.getChildren().remove(indicator);
+	    }
 
+	    crosswalkIndicators.clear();
+	    
 	    gameMap = new GameMap();
+	    createCrosswalkIndicators();
 	    pathFinder = new PathFinder();
 
 	    waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
@@ -560,6 +593,89 @@ public class Main extends Application {
 	            crosswalkIndicators.get(i).setFill(Color.RED);
 	        }
 	    }
+	}
+	
+	private void checkVictory() {
+
+	    if (!gameWon
+	            && waveTracker.getWaveCount() == 20
+	            && waveTracker.isBossDefeated()) {
+
+	        System.out.println("VICTORY CONDITION MET!");
+
+	        gameWon = true;
+
+	        if (gameLoop != null) {
+	            gameLoop.stop();
+	        }
+
+	        showVictoryScreen();
+	    }
+	}
+	
+	private void showVictoryScreen() {
+
+	    winBox = new VBox(20);
+
+	    Label victoryLabel = new Label("VICTORY!");
+
+	    victoryLabel.setStyle(
+	        "-fx-text-fill: gold;" +
+	        "-fx-font-size: 36px;" +
+	        "-fx-font-weight: bold;"
+	    );
+
+	    Label messageLabel = new Label(
+	        "You defeated the Ultimate Good Boy!"
+	    );
+
+	    messageLabel.setStyle(
+	        "-fx-text-fill: white;" +
+	        "-fx-font-size: 18px;"
+	    );
+
+	    Label completionLabel = new Label(
+	        "LEVEL 20 CLEARED - THE SHELTER IS SAFE!"
+	    );
+
+	    completionLabel.setStyle(
+	        "-fx-text-fill: lightgreen;" +
+	        "-fx-font-size: 14px;"
+	    );
+
+	    Button restartButton = new Button("Play Again");
+
+	    restartButton.setStyle(
+	        "-fx-font-size: 16px;" +
+	        "-fx-font-weight: bold;" +
+	        "-fx-padding: 10 20 10 20;"
+	    );
+
+	    winBox.getChildren().addAll(
+	        victoryLabel,
+	        messageLabel,
+	        completionLabel,
+	        restartButton
+	    );
+
+	    winBox.setAlignment(Pos.CENTER);
+
+	    winBox.setStyle(
+	        "-fx-background-color: rgba(0, 0, 0, 0.92);" +
+	        "-fx-padding: 40;" +
+	        "-fx-background-radius: 12;" +
+	        "-fx-border-color: gold;" +
+	        "-fx-border-width: 3;" +
+	        "-fx-border-radius: 12;"
+	    );
+
+	    winBox.setLayoutX(280);
+	    winBox.setLayoutY(250);
+
+	    mapPane.getChildren().add(winBox);
+	    winBox.toFront();
+
+	    restartButton.setOnAction(event -> restartGame());
 	}
 
 	public static void main(String[] args) {
