@@ -37,7 +37,7 @@ import javafx.scene.control.ProgressBar;
 public class Main extends Application {
 
 	// backend stuff
-	private int startingShelterHealth = 0; // Should be 500 when actually playing, can be set higher for testing
+	private int startingShelterHealth = 500; // Should be 500 when actually playing, can be set higher for testing
 	private boolean gameOver = false;
 	private boolean gameWon = false;
 	private GameMap gameMap;
@@ -108,7 +108,7 @@ public class Main extends Application {
 	public void initialize() {
 		gameMap = new GameMap();
 		pathFinder = new PathFinder();
-		waveTracker = new WaveTracker(0, 19, gameMap, pathFinder);
+		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
 		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
 		shop = new CatShop(600);
 		placedCats = new Bag<>();
