@@ -7,7 +7,8 @@ package application;
  */
 public class DogShelter extends GameObject{
 	private boolean alive;
-	private int health;
+	private int health = 500;
+	private int maxHealth = 500;
 	
 	public DogShelter(boolean alive, int health, int x, int y) {
 		super(x, y);
@@ -30,6 +31,20 @@ public class DogShelter extends GameObject{
 	 */
 	public int getHealth() {
 		return health;
+	}
+	
+	/**
+	 * Resets health for new game
+	 */
+	public void resetHealth() {
+	    health = maxHealth;
+	}
+	
+	/**
+	 * @return the maxHealth
+	 */
+	public int getMaxHealth() {
+	    return maxHealth;
 	}
 	
 }

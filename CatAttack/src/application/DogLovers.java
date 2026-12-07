@@ -93,7 +93,7 @@ public class DogLovers extends GameObject{
 	                targetVertex = -1;
 	                reachedBase = true;
 
-	                shelter.loseHealth(attackPower);
+	                shelter.loseHealth(health);
 	                alive = false;
 
 	                break;

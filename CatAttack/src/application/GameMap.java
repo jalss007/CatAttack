@@ -82,7 +82,7 @@ public class GameMap {
         
         // Changeable crosswalk connections
         // TODO change some to false in some way later
-        addCrosswalk(1, 2, 125, false);
+        addCrosswalk(1, 2, 125, true);
         addCrosswalk(1, 8, 125, true);
         addCrosswalk(2, 3, 125, true);
         addCrosswalk(4, 5, 125, true);

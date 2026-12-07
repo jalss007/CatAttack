@@ -16,6 +16,7 @@ import javafx.application.Application;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.stage.Stage;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -24,7 +25,9 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.scene.shape.Line;
+import javafx.scene.control.ProgressBar;
 
 /**
  * Main application environment where this tower game is run
@@ -34,6 +37,7 @@ import javafx.scene.shape.Line;
 public class Main extends Application {
 
 	// backend stuff
+	private boolean gameOver = false;
 	private GameMap gameMap;
 	private PathFinder pathFinder;
 	private WaveTracker waveTracker;
@@ -68,6 +72,12 @@ public class Main extends Application {
 	private Button surprisedCatBtn;
 	@FXML
 	private Button sleepingCatBtn;
+	@FXML
+	private Label shelterLabel;
+	@FXML
+	private ProgressBar shelterHealthBar;
+	@FXML
+	private VBox gameOverBox;
 
 	// drag and drop
 	private ImageView dragPreviewView;
@@ -98,13 +108,12 @@ public class Main extends Application {
 		gameMap = new GameMap();
 		pathFinder = new PathFinder();
 		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
-		shelter = new DogShelter(true, 100, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
+		shelter = new DogShelter(true, 500, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
 		shop = new CatShop(600);
 		placedCats = new Bag<>();
-
-		dogLoverSprite = new Image(getClass().getResourceAsStream("/application/enemySprites/dogLover.png"));
-
+		
 		drawCrosswalkIndicators();
+		setShelterLabels();
 		startGameLoop();
 		updateGameLabels();
 	}
@@ -216,6 +225,12 @@ public class Main extends Application {
 
 		// Update the enemy sprites.
 		updateEnemySprites();
+		
+		// Checks if game has ended
+		checkGameOver();
+		
+		// Updates shelter health bar
+		updateShelterHealth();
 	}
 
 	private void updateEnemySprites() {
@@ -318,10 +333,10 @@ public class Main extends Application {
 	private void updateCrosswalkVisuals() {
 		// TODO
 	}
-	
+
 	private void updateGameLabels() {
-	    waveLabel.setText("Wave: " + waveTracker.getWaveCount());
-	    moneyLabel.setText("Money: $" + shop.getMoneyOwned());
+		waveLabel.setText("Wave: " + waveTracker.getWaveCount());
+		moneyLabel.setText("Money: $" + shop.getMoneyOwned());
 	}
 
 	private void startGameLoop() {
@@ -351,8 +366,138 @@ public class Main extends Application {
 		gameLoop.start();
 	}
 
-	private int shelterHealth() {
-		return shelter.getHealth();
+	private void setShelterLabels() {
+		// Initializing shelter labels
+		shelterLabel = new Label("Dog Shelter");
+		shelterHealthBar = new ProgressBar(1.0);
+
+		shelterLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;");
+		shelterLabel.setLayoutX(710);
+		shelterLabel.setLayoutY(475);
+
+		shelterHealthBar.setPrefWidth(120);
+		shelterHealthBar.setLayoutX(695);
+		shelterHealthBar.setLayoutY(500);
+		
+		mapPane.getChildren().addAll(shelterLabel, shelterHealthBar);
+	}
+
+	private void updateShelterHealth() {
+		double healthPercent = (double) shelter.getHealth() / shelter.getMaxHealth();
+
+		shelterHealthBar.setProgress(healthPercent);
+	}
+
+	private void checkGameOver() {
+
+	    if (shelter.getHealth() <= 0 && !gameOver) {
+
+	        gameOver = true;
+
+	        // Stop enemies from moving while game-over screen is displayed.
+	        if (gameLoop != null) {
+	            gameLoop.stop();
+	        }
+
+	        showGameOverScreen();
+	    }
+	}
+	
+	private void showGameOverScreen() {
+
+	    gameOverBox = new VBox(20);
+
+	    Label gameOverLabel = new Label("GAME OVER!");
+	    Label messageLabel = new Label("Your Shelter Has Fallen!");
+
+	    Button restartButton = new Button("Restart Game");
+
+	    gameOverBox.getChildren().addAll(
+	        gameOverLabel,
+	        messageLabel,
+	        restartButton
+	    );
+
+	    gameOverBox.setAlignment(Pos.CENTER);
+	    gameOverBox.setStyle("-fx-background-color: rgba(0,0,0,0.85);");
+	    gameOverBox.setLayoutX(500);
+	    gameOverBox.setLayoutY(400);
+
+	    mapPane.getChildren().add(gameOverBox);
+
+	    restartButton.setOnAction(event -> restartGame());
+	}
+	
+	private void restartGame() {
+
+	    // Stop the existing game loop.
+	    if (gameLoop != null) {
+	        gameLoop.stop();
+	        gameLoop = null;
+	    }
+
+	    // Remove all placed cat tower sprites.
+	    if (placedCats != null) {
+	        for (Cat cat : placedCats) {
+	            mapPane.getChildren().remove(cat.getSpriteView());
+	        }
+	    }
+
+	    // Reset the cat collection.
+	    placedCats = new Bag<>();
+
+	    // Remove all enemy sprites.
+	    for (ImageView sprite : enemyViews.values()) {
+	        mapPane.getChildren().remove(sprite);
+	    }
+
+	    // Remove enemy name labels.
+	    for (Label label : enemyNameLabels.values()) {
+	        mapPane.getChildren().remove(label);
+	    }
+
+	    // Remove enemy health labels.
+	    for (Label label : enemyHealthLabels.values()) {
+	        mapPane.getChildren().remove(label);
+	    }
+
+	    // Clear enemy tracking collections.
+	    enemyViews.clear();
+	    enemyNameLabels.clear();
+	    enemyHealthLabels.clear();
+
+	    // Remove the game-over screen.
+	    if (gameOverBox != null) {
+	        mapPane.getChildren().remove(gameOverBox);
+	        gameOverBox = null;
+	    }
+
+	    // Reset game state.
+	    gameOver = false;
+
+	    gameMap = new GameMap();
+	    pathFinder = new PathFinder();
+
+	    waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
+
+	    shelter = new DogShelter(
+	        true,
+	        500,
+	        (int) gameMap.getX(GameMap.SHELTER),
+	        (int) gameMap.getY(GameMap.SHELTER)
+	    );
+
+	    // Reset player money.
+	    shop = new CatShop(600);
+
+	    // Reset UI.
+	    updateShelterHealth();
+	    updateGameLabels();
+
+	    // Start exactly one new game loop.
+	    startGameLoop();
+
+	    System.out.println("Game successfully restarted!");
 	}
 
 	public static void main(String[] args) {
