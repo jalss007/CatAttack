@@ -1,25 +1,25 @@
 package application;
 
 /**
- * This class represents a cat tower 
+ * This class represents a cat tower with all its functions and properties
  * 
  * @author Jose Lopez & Helen Le
  */
-public class Cat extends GameObject{
-	//attack variables
+public class Cat extends GameObject {
+	// attack variables
 	private int attackPower;
 	private int attackSpeed;
 	private int attackRange;
 
 	private String attackType;
-	
+
 	private double cooldownTimer = 0;
-	
-	//shop relevant
+
+	// shop relevant
 	private int cost;
 	private boolean owned;
 	private int upgradeCost;
-	
+
 	public Cat(int x, int y, int attackPower, int attackSpeed, int attackRange, String attackType, int cost,
 			boolean owned, int upgradeCost) {
 		super(x, y);
@@ -37,18 +37,18 @@ public class Cat extends GameObject{
 	 * 
 	 * @param activeEnemies
 	 * @param deltaTime
-	 * @return
+	 * @return enemy
 	 */
 	public DogLovers attack(Iterable<DogLovers> activeEnemies, double deltaTime) {
 		if (!owned) {
 			return null;
 		}
-		
+
 		if (cooldownTimer > 0) {
 			cooldownTimer -= deltaTime;
 			return null;
 		}
-		for (DogLovers enemy: activeEnemies) {
+		for (DogLovers enemy : activeEnemies) {
 			if (!enemy.isAlive()) {
 				continue;
 			}
@@ -61,33 +61,32 @@ public class Cat extends GameObject{
 		}
 		return null;
 	}
-/**
- * removes cat from the game and returns the player money
- */
+
+	/**
+	 * removes cat from the game and returns the player money
+	 */
 	public void deleteCat() {
 		// send cat off screen
 		this.reset();
 		owned = false;
-		
-		CatShop.earn(cost);		
+
+		CatShop.earn(cost);
 	}
-	
+
 	/**
-	 * upgrades the cat's attack/speed/range by 50%
-	 * adds 5 to the upgrade cost
+	 * upgrades the cat's attack/speed/range by 50% adds 5 to the upgrade cost
 	 */
 	public void upgradeCat() {
-		//upgrades 
-		attackPower += (attackPower*0.5);
-		attackSpeed += (attackSpeed*0.5);
-		attackRange += (attackRange*0.5);
+		// upgrades
+		attackPower += (attackPower * 0.5);
+		attackSpeed += (attackSpeed * 0.5);
+		attackRange += (attackRange * 0.5);
 		upgradeCost += 5;
 		CatShop.spend(upgradeCost);
 	}
-	
+
 	/**
-	 * Subtracts the cat's cost from the player's funds and allows the cat
-	 * to be 
+	 * Subtracts the cat's cost from the player's funds and allows the cat to be
 	 */
 	public void buyCat() {
 		CatShop.spend(cost);
@@ -142,7 +141,4 @@ public class Cat extends GameObject{
 	public int getUpgradeCost() {
 		return upgradeCost;
 	}
-	
-	
-	
 }

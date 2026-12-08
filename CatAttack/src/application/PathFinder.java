@@ -6,75 +6,70 @@ import edu.princeton.cs.algs4.EdgeWeightedDigraph;
 import edu.princeton.cs.algs4.Queue;
 
 /**
- * Calculates shortest paths through the city map
- * using Dijkstra's shortest-path algorithm.
+ * Calculates shortest paths through the city map using Dijkstra's shortest-path
+ * algorithm.
  * 
  * @author Helen Le & Jose Lopez
  */
 public class PathFinder {
 
-    /**
-     * Builds a graph using permanent roads and currently open crosswalks.
-     */
-    private EdgeWeightedDigraph buildGraph(GameMap map) {
+	/**
+	 * Builds a graph using permanent roads and currently open crosswalks.
+	 */
+	private EdgeWeightedDigraph buildGraph(GameMap map) {
 
-        EdgeWeightedDigraph graph = new EdgeWeightedDigraph(map.getNumberOfVertices());
+		EdgeWeightedDigraph graph = new EdgeWeightedDigraph(map.getNumberOfVertices());
 
-        // Add permanent roads
-        for (DirectedEdge road : map.getRoads()) {
-            graph.addEdge(road);
-        }
+		// Add permanent roads
+		for (DirectedEdge road : map.getRoads()) {
+			graph.addEdge(road);
+		}
 
-        // Add only open crosswalks
-        for (Crosswalk crossing : map.getCrosswalks()) {
+		// Add only open crosswalks
+		for (Crosswalk crossing : map.getCrosswalks()) {
 
-            if (crossing.isOpen()) {
-                int from = crossing.getFromVertex();
-                int to = crossing.getToVertex();
-                double weight = crossing.getWeight();
+			if (crossing.isOpen()) {
+				int from = crossing.getFromVertex();
+				int to = crossing.getToVertex();
+				double weight = crossing.getWeight();
 
-                graph.addEdge(
-                    new DirectedEdge(from, to, weight)
-                );
+				graph.addEdge(new DirectedEdge(from, to, weight));
 
-            }
-        }
-        return graph;
-    }
+			}
+		}
+		return graph;
+	}
 
-    /**
-     * Returns the shortest route as an ordered list
-     * of intersection IDs.
-     */
-    public Queue<Integer> findShortestPath(GameMap map, int start, int destination) {
-    		if (start < 0 || start >= map.getNumberOfVertices() || destination < 0 || destination >= map.getNumberOfVertices()) {
-            throw new IllegalArgumentException(
-                "Invalid intersection ID"
-            );
-        }
-        EdgeWeightedDigraph graph = buildGraph(map);
+	/**
+	 * Returns the shortest route as an ordered list of intersection IDs.
+	 */
+	public Queue<Integer> findShortestPath(GameMap map, int start, int destination) {
+		if (start < 0 || start >= map.getNumberOfVertices() || destination < 0
+				|| destination >= map.getNumberOfVertices()) {
+			throw new IllegalArgumentException("Invalid intersection ID");
+		}
+		EdgeWeightedDigraph graph = buildGraph(map);
 
-        // Run Dijkstra from the starting intersection
-        DijkstraSP dijkstra = new DijkstraSP(graph, start);
+		// Run Dijkstra from the starting intersection
+		DijkstraSP dijkstra = new DijkstraSP(graph, start);
 
-        // Check if a route exists
-        if (!dijkstra.hasPathTo(destination)) {
-            return new Queue<>();
-        }
+		// Check if a route exists
+		if (!dijkstra.hasPathTo(destination)) {
+			return new Queue<>();
+		}
 
-        Queue<Integer> route = new Queue<>();
+		Queue<Integer> route = new Queue<>();
 
-        // Include the starting vertex
-        route.enqueue(start);
+		// Include the starting vertex
+		route.enqueue(start);
 
-        // Get the edges in the shortest path
-        Iterable<DirectedEdge> path =
-            dijkstra.pathTo(destination);
+		// Get the edges in the shortest path
+		Iterable<DirectedEdge> path = dijkstra.pathTo(destination);
 
-        for (DirectedEdge edge : path) {
-            route.enqueue(edge.to());
-        }
+		for (DirectedEdge edge : path) {
+			route.enqueue(edge.to());
+		}
 
-        return route;
-    }
+		return route;
+	}
 }

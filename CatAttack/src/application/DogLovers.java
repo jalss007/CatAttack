@@ -7,14 +7,14 @@ import edu.princeton.cs.algs4.Queue;
  * 
  * @author Jose Lopez & Helen Le
  */
-public class DogLovers extends GameObject{
+public class DogLovers extends GameObject {
 	private boolean alive;
 	private boolean reachedBase;
 	private int health;
 	private int attackPower;
 	private int speed;
-	
-	//state in path
+
+	// state in path
 	private Queue<Integer> route;
 	private int targetVertex = -1;
 	private double exactX;
@@ -22,7 +22,7 @@ public class DogLovers extends GameObject{
 	private String enemyName;
 	private String spritePath;
 	private boolean boss = false;
-	
+
 	public DogLovers(boolean alive, int health, int attackPower, int speed, int x, int y) {
 		super(x, y);
 		this.alive = alive;
@@ -33,7 +33,7 @@ public class DogLovers extends GameObject{
 		this.exactX = x;
 		this.exactY = y;
 	}
-	
+
 	/**
 	 * Gives access to Dijkstra route
 	 */
@@ -42,7 +42,7 @@ public class DogLovers extends GameObject{
 		for (int vertex : sharedRoute) {
 			this.route.enqueue(vertex);
 		}
-		
+
 		if (!this.route.isEmpty()) {
 			int startVertex = this.route.dequeue();
 			this.exactX = map.getX(startVertex);
@@ -51,80 +51,78 @@ public class DogLovers extends GameObject{
 		}
 		this.targetVertex = this.route.isEmpty() ? -1 : this.route.dequeue();
 	}
-	
+
 	/**
 	 * Moves the enemy along its assigned Dijkstra route.
 	 *
-	 * @param map the city map containing intersection coordinates
-	 * @param shelter the shelter that loses health if reached
+	 * @param map       the city map containing intersection coordinates
+	 * @param shelter   the shelter that loses health if reached
 	 * @param deltaTime elapsed time since the previous update, in seconds
 	 * @return true if the enemy reached the shelter
 	 */
 	public boolean updateMovement(GameMap map, DogShelter shelter, double deltaTime) {
-	    if (!alive || targetVertex == -1) {
-	        return reachedBase;
-	    }
-	    
-	    // How far the enemy can travel this update.
-	    double remainingMovement = speed * deltaTime;
+		if (!alive || targetVertex == -1) {
+			return reachedBase;
+		}
 
-	    while (remainingMovement > 0 && targetVertex != -1) {
+		// How far the enemy can travel this update.
+		double remainingMovement = speed * deltaTime;
 
-	        double targetX = map.getX(targetVertex);
-	        double targetY = map.getY(targetVertex);
+		while (remainingMovement > 0 && targetVertex != -1) {
 
-	        double dx = targetX - exactX;
-	        double dy = targetY - exactY;
+			double targetX = map.getX(targetVertex);
+			double targetY = map.getY(targetVertex);
 
-	        double distance = Math.hypot(dx, dy);
+			double dx = targetX - exactX;
+			double dy = targetY - exactY;
 
-	        // We can reach this intersection during this update.
-	        if (distance <= remainingMovement || distance == 0) {
+			double distance = Math.hypot(dx, dy);
 
-	            exactX = targetX;
-	            exactY = targetY;
+			// We can reach this intersection during this update.
+			if (distance <= remainingMovement || distance == 0) {
 
-	            remainingMovement -= distance;
+				exactX = targetX;
+				exactY = targetY;
 
-	            // Check if this was the final vertex.
-	            if (route.isEmpty()) {
+				remainingMovement -= distance;
 
-	                targetVertex = -1;
-	                reachedBase = true;
+				// Check if this was the final vertex.
+				if (route.isEmpty()) {
 
-	                shelter.loseHealth(attackPower);
-	                alive = false;
+					targetVertex = -1;
+					reachedBase = true;
 
-	                break;
-	            }
+					shelter.loseHealth(attackPower);
+					alive = false;
 
-	            // Continue toward the next intersection.
-	            targetVertex = route.dequeue();
+					break;
+				}
 
-	        } else {
+				// Continue toward the next intersection.
+				targetVertex = route.dequeue();
 
-	            // Move toward the current target.
-	            double directionX = dx / distance;
-	            double directionY = dy / distance;
+			} else {
 
-	            exactX += directionX * remainingMovement;
-	            exactY += directionY * remainingMovement;
+				// Move toward the current target.
+				double directionX = dx / distance;
+				double directionY = dy / distance;
 
-	            remainingMovement = 0;
-	        }
-	    }
+				exactX += directionX * remainingMovement;
+				exactY += directionY * remainingMovement;
 
-	    // Update the inherited GameObject position.
-	    move(
-	        Math.round(exactX) - getX(),
-	        Math.round(exactY) - getY()
-	    );
+				remainingMovement = 0;
+			}
+		}
 
-	    return reachedBase;
+		// Update the inherited GameObject position.
+		move(Math.round(exactX) - getX(), Math.round(exactY) - getY());
+
+		return reachedBase;
 	}
-	
+
 	/**
 	 * reduces health when hit by tower
+	 * 
 	 * @param damage
 	 */
 	public void damageTaken(int damage) {
@@ -137,10 +135,16 @@ public class DogLovers extends GameObject{
 			alive = false;
 		}
 	}
-	
+
+	/**
+	 * Checks if dogLover instance has reached shelter
+	 * 
+	 * @return true or false
+	 */
 	public boolean hasReachedBase() {
 		return reachedBase;
 	}
+
 	/**
 	 * @param alive the alive to set
 	 */
@@ -196,29 +200,34 @@ public class DogLovers extends GameObject{
 	public int getSpeed() {
 		return speed;
 	}
-	
+
 	public String getEnemyName() {
-	    return enemyName;
+		return enemyName;
 	}
 
 	public void setEnemyName(String enemyName) {
-	    this.enemyName = enemyName;
+		this.enemyName = enemyName;
 	}
 
 	public String getSpritePath() {
-	    return spritePath;
+		return spritePath;
 	}
 
 	public void setSpritePath(String spritePath) {
-	    this.spritePath = spritePath;
+		this.spritePath = spritePath;
 	}
-	
+
+	/**
+	 * Checks if instance of dogLover is a boss
+	 * 
+	 * @return true or false
+	 */
 	public boolean isBoss() {
-	    return boss;
+		return boss;
 	}
-	
+
 	public void setBoss(boolean boss) {
-	    this.boss = boss;
+		this.boss = boss;
 	}
-	
+
 }

@@ -12,13 +12,10 @@ import edu.princeton.cs.algs4.Queue;
  */
 public class GameMap {
 
-	// Example vertex IDs
 	public static final int SPAWN = 0;
 	public static final int SHELTER = 23;
 
 	// Each row stores the X and Y screen coordinates.
-	// These are PLACEHOLDER coordinates to be replaced
-	// with coordinates from your actual FXML map.
 	private final double[][] coordinates = { { 140, -30 }, // Vertex 0: Spawn
 			{ 140, 200 }, // Vertex 1
 			{ 140, 325 }, // Vertex 2
@@ -127,28 +124,24 @@ public class GameMap {
 	 */
 	public void updateCrosswalksForRound(int round, PathFinder pathFinder) {
 
-	    // Select a configuration based on the current round.
-	    int patternIndex = (round - 1) % ROUND_PATTERNS.length;
+		// Select a configuration based on the current round.
+		int patternIndex = (round - 1) % ROUND_PATTERNS.length;
 
-	    boolean[] selectedPattern = ROUND_PATTERNS[patternIndex];
+		boolean[] selectedPattern = ROUND_PATTERNS[patternIndex];
 
-	    // Apply the crosswalk configuration.
-	    for (int i = 0; i < crosswalkCount; i++) {
-	        crosswalks[i].setOpen(selectedPattern[i]);
-	    }
+		// Apply the crosswalk configuration.
+		for (int i = 0; i < crosswalkCount; i++) {
+			crosswalks[i].setOpen(selectedPattern[i]);
+		}
 
-	    // Make sure the shelter is still reachable.
-	    Queue<Integer> testPath =
-	        pathFinder.findShortestPath(this, SPAWN, SHELTER);
+		Queue<Integer> testPath = pathFinder.findShortestPath(this, SPAWN, SHELTER);
 
-	    if (testPath.isEmpty()) {
-	        throw new IllegalStateException(
-	            "Round " + round + " has no available path to the shelter!"
-	        );
-	    }
+		if (testPath.isEmpty()) {
+			throw new IllegalStateException("Round " + round + " has no available path to the shelter!");
+		}
 
-	    System.out.println("Round " + round + " crosswalk pattern: " + (patternIndex + 1));
-	    System.out.println("New shortest route: " + testPath);
+		System.out.println("Round " + round + " crosswalk pattern: " + (patternIndex + 1));
+		System.out.println("New shortest route: " + testPath);
 	}
 
 	public int getNumberOfVertices() {

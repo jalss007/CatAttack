@@ -35,7 +35,7 @@ import javafx.scene.shape.Line;
 import javafx.scene.control.ProgressBar;
 
 /**
- * Main application environment where this tower game is run
+ * Main application environment where the tower game is run
  * 
  * @author Helen Le & Jose Lopez
  */
@@ -94,6 +94,9 @@ public class Main extends Application {
 	private int draggedCatCost;
 	private int draggedCatRange;
 
+	/**
+	 * Starts the scene
+	 */
 	@Override
 	public void start(Stage primaryStage) {
 		try {
@@ -111,12 +114,16 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * Initializes the game, defines starting values
+	 */
 	@FXML
 	public void initialize() {
 		gameMap = new GameMap();
 		pathFinder = new PathFinder();
 		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
-		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER),(int) gameMap.getY(GameMap.SHELTER));
+		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER),
+				(int) gameMap.getY(GameMap.SHELTER));
 		shop = new CatShop(400);
 		placedCats = new Bag<>();
 
@@ -126,6 +133,11 @@ public class Main extends Application {
 		updateGameLabels();
 	}
 
+	/**
+	 * TODO
+	 * 
+	 * @param event
+	 */
 	@FXML
 	private void handleCatDragStart(MouseEvent event) {
 		Object source = event.getSource();
@@ -173,6 +185,11 @@ public class Main extends Application {
 		rootPane.getChildren().add(dragPreviewView);
 	}
 
+	/**
+	 * TODO
+	 * 
+	 * @param evenT
+	 */
 	@FXML
 	private void handleCatDragging(MouseEvent event) {
 		if (dragPreviewView != null) {
@@ -180,6 +197,11 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * TODO
+	 * 
+	 * @param event
+	 */
 	@FXML
 	private void handleCatDragRelease(MouseEvent event) {
 		if (dragPreviewView == null) {
@@ -213,12 +235,21 @@ public class Main extends Application {
 		updateGameLabels();
 	}
 
+	/**
+	 * TODO
+	 * 
+	 * @param sceneX
+	 * @param sceneY
+	 */
 	private void updateDragPosition(double sceneX, double sceneY) {
 		Point2D localPoint = rootPane.sceneToLocal(sceneX, sceneY);
 		dragPreviewView.setLayoutX(localPoint.getX() - 24);
 		dragPreviewView.setLayoutY(localPoint.getY() - 24);
 	}
 
+	/**
+	 * Updates stats each wave
+	 */
 	@FXML
 	private void handleStartWave() {
 
@@ -236,6 +267,11 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * Updates all game components live.
+	 * 
+	 * @param deltaTime
+	 */
 	private void updateGame(double deltaTime) {
 
 		// Update enemy spawning and movement
@@ -260,6 +296,11 @@ public class Main extends Application {
 		updateCatAttacks(deltaTime);
 	}
 
+	/**
+	 * TODO
+	 * 
+	 * @param deltaTime
+	 */
 	private void updateCatAttacks(double deltaTime) {
 		for (Cat cat : placedCats) {
 			DogLovers hitEnemy = cat.attack(waveTracker.getActiveEnemies(), deltaTime);
@@ -269,6 +310,12 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * TODO
+	 * 
+	 * @param cat
+	 * @param enemy
+	 */
 	private void playAttackCue(Cat cat, DogLovers enemy) {
 		double startX = cat.getX();
 		double startY = cat.getY();
@@ -382,6 +429,9 @@ public class Main extends Application {
 		fadeText.play();
 	}
 
+	/**
+	 * Determines the next enemy sprite and loads it
+	 */
 	private void updateEnemySprites() {
 
 		Set<DogLovers> activeEnemies = new HashSet<>();
@@ -487,6 +537,9 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * Updates label values for in game feedback
+	 */
 	private void updateGameLabels() {
 		waveLabel.setText("Wave: " + waveTracker.getWaveCount());
 		moneyLabel.setText("Money: $" + shop.getMoneyOwned());
@@ -502,6 +555,9 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * Handles our game loop animation
+	 */
 	private void startGameLoop() {
 		gameLoop = new AnimationTimer() {
 
@@ -529,6 +585,9 @@ public class Main extends Application {
 		gameLoop.start();
 	}
 
+	/**
+	 * Sets shelter stats for our labels
+	 */
 	private void setShelterLabels() {
 		// Initializing shelter labels
 		shelterLabel = new Label("Dog Shelter");
@@ -545,12 +604,18 @@ public class Main extends Application {
 		mapPane.getChildren().addAll(shelterLabel, shelterHealthBar);
 	}
 
+	/**
+	 * Updates shelter health bar
+	 */
 	private void updateShelterHealth() {
 		double healthPercent = (double) shelter.getHealth() / shelter.getMaxHealth();
 
 		shelterHealthBar.setProgress(healthPercent);
 	}
 
+	/**
+	 * Helps determine if game has ended when shelter is destroyed
+	 */
 	private void checkGameOver() {
 
 		if (shelter.getHealth() <= 0 && !gameOver) {
@@ -566,6 +631,9 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * Showcases game over screen when game ends
+	 */
 	private void showGameOverScreen() {
 		gameOverBox = new VBox(20);
 
@@ -594,6 +662,9 @@ public class Main extends Application {
 		restartButton.setOnAction(event -> restartGame());
 	}
 
+	/**
+	 * Allows for restarting game by baselining stats and deleting placed towers
+	 */
 	private void restartGame() {
 
 		// Stop the existing game loop.
@@ -676,6 +747,9 @@ public class Main extends Application {
 		System.out.println("Game successfully restarted!");
 	}
 
+	/**
+	 * Determines visually which crosswalks are set to be crossable
+	 */
 	private void createCrosswalkIndicators() {
 
 		crosswalkIndicators.clear();
@@ -704,6 +778,9 @@ public class Main extends Application {
 		updateCrosswalkVisuals();
 	}
 
+	/**
+	 * Updates placed crosswalk indicators for when it switches
+	 */
 	private void updateCrosswalkVisuals() {
 
 		Crosswalk[] crosswalks = gameMap.getCrosswalks();
@@ -718,6 +795,9 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * Checks if winning conditions are met
+	 */
 	private void checkVictory() {
 
 		if (!gameWon && waveTracker.getWaveCount() == 20 && waveTracker.isBossDefeated() && shelter.getHealth() > 0) {
@@ -734,6 +814,9 @@ public class Main extends Application {
 		}
 	}
 
+	/**
+	 * Shows victory screen for when conditions have been met
+	 */
 	private void showVictoryScreen() {
 
 		winBox = new VBox(20);
@@ -770,6 +853,11 @@ public class Main extends Application {
 		restartButton.setOnAction(event -> restartGame());
 	}
 
+	/**
+	 * Determines style for when tower buttons are clicked
+	 * 
+	 * @param buttton selected event
+	 */
 	private void selectCatButton(Button selected) {
 
 		Button[] buttons = { boxCatBtn, cryingCatBtn, surprisedCatBtn, sleepingCatBtn };

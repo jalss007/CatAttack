@@ -96,6 +96,12 @@ public class WaveTracker {
 		ticksSinceLastSpawn = spawnDelayTicks;
 	}
 
+	/**
+	 * Updates in game objects
+	 * 
+	 * @param shelter
+	 * @param deltaTime
+	 */
 	public void update(DogShelter shelter, double deltaTime) {
 
 		if (!timerRunning) {
@@ -120,42 +126,45 @@ public class WaveTracker {
 
 		for (int i = 0; i < currentCount; i++) {
 
-		    DogLovers enemy = activeEnemies.dequeue();
+			DogLovers enemy = activeEnemies.dequeue();
 
-		    if (!enemy.isAlive()) {
+			if (!enemy.isAlive()) {
 
-		        System.out.println("Enemy removed: " + enemy.getEnemyName());
+				System.out.println("Enemy removed: " + enemy.getEnemyName());
 
-		        if (enemy.isBoss()) {
-		            bossDefeated = true;
-		            System.out.println("BOSS CLEARED!");
-		        }
+				if (enemy.isBoss()) {
+					bossDefeated = true;
+					System.out.println("BOSS CLEARED!");
+				}
 
-		        CatShop.earn(5);
+				CatShop.earn(5);
 
-		    } else {
+			} else {
 
-		        enemy.updateMovement(gameMap, shelter, deltaTime);
+				enemy.updateMovement(gameMap, shelter, deltaTime);
 
-		        if (enemy.isAlive()) {
-		            activeEnemies.enqueue(enemy);
-		        } else if (enemy.isBoss()) {
-		            bossDefeated = true;
-		            System.out.println("BOSS CLEARED!");
-		        }
-		    }
-		}
-			// End wave when all enemies have spawned and are gone.
-			if (enemiesToSpawn == 0 && activeEnemies.isEmpty()) {
-
-				stopTimer();
-
-				CatShop.earn(100 + (waveCount * 5));
-
-				System.out.println("Wave " + waveCount + " completed!");
+				if (enemy.isAlive()) {
+					activeEnemies.enqueue(enemy);
+				} else if (enemy.isBoss()) {
+					bossDefeated = true;
+					System.out.println("BOSS CLEARED!");
+				}
 			}
 		}
+		// End wave when all enemies have spawned and are gone.
+		if (enemiesToSpawn == 0 && activeEnemies.isEmpty()) {
 
+			stopTimer();
+
+			CatShop.earn(100 + (waveCount * 5));
+
+			System.out.println("Wave " + waveCount + " completed!");
+		}
+	}
+
+	/**
+	 * Spawns the next enemy instance
+	 */
 	private void spawnEnemy() {
 
 		int spawnVertex = gameMap.getSpawnVertex();
@@ -165,7 +174,7 @@ public class WaveTracker {
 
 		DogLovers enemy;
 
-		// FINAL BOSS: LEVEL 20
+		// Final boss level 20
 		if (waveCount == 20) {
 
 			enemy = new DogLovers(true, 2500, // Health
@@ -206,6 +215,11 @@ public class WaveTracker {
 		return waveCount;
 	}
 
+	/**
+	 * Determines if time is running
+	 * 
+	 * @return true or false
+	 */
 	public boolean isTimerRunning() {
 		return timerRunning;
 	}
@@ -218,6 +232,11 @@ public class WaveTracker {
 		return currentRoute;
 	}
 
+	/**
+	 * Determines if boss has been defeated
+	 * 
+	 * @return tre or false
+	 */
 	public boolean isBossDefeated() {
 		return bossDefeated;
 	}

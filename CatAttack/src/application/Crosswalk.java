@@ -7,36 +7,41 @@ package application;
  */
 public class Crosswalk {
 
-    private final int fromVertex;
-    private final int toVertex;
-    private final double weight;
+	private final int fromVertex;
+	private final int toVertex;
+	private final double weight;
 
-    private boolean open;
+	private boolean open;
 
-    public Crosswalk(int fromVertex, int toVertex, double weight, boolean open) {
-        this.fromVertex = fromVertex;
-        this.toVertex = toVertex;
-        this.weight = weight;
-        this.open = open;
-    }
+	public Crosswalk(int fromVertex, int toVertex, double weight, boolean open) {
+		this.fromVertex = fromVertex;
+		this.toVertex = toVertex;
+		this.weight = weight;
+		this.open = open;
+	}
 
-    public int getFromVertex() {
-        return fromVertex;
-    }
+	public int getFromVertex() {
+		return fromVertex;
+	}
 
-    public int getToVertex() {
-        return toVertex;
-    }
+	public int getToVertex() {
+		return toVertex;
+	}
 
-    public double getWeight() {
-        return weight;
-    }
+	public double getWeight() {
+		return weight;
+	}
 
-    public boolean isOpen() {
-        return open;
-    }
+	/**
+	 * Checks if crosswalk is open
+	 * 
+	 * @return true or false
+	 */
+	public boolean isOpen() {
+		return open;
+	}
 
-    public void setOpen(boolean open) {
-        this.open = open;
-    }
+	public void setOpen(boolean open) {
+		this.open = open;
+	}
 }
