@@ -134,7 +134,8 @@ public class Main extends Application {
 	}
 
 	/**
-	 * TODO
+	 * Allows the user to drag a cat tower from the menu to the map if 
+	 * the player has enough money
 	 * 
 	 * @param event
 	 */
@@ -186,9 +187,9 @@ public class Main extends Application {
 	}
 
 	/**
-	 * TODO
+	 * Calls updateDragPosition
 	 * 
-	 * @param evenT
+	 * @param event
 	 */
 	@FXML
 	private void handleCatDragging(MouseEvent event) {
@@ -198,7 +199,7 @@ public class Main extends Application {
 	}
 
 	/**
-	 * TODO
+	 * Creates a new cat tower based on the cat dragged onto the screen
 	 * 
 	 * @param event
 	 */
@@ -236,7 +237,7 @@ public class Main extends Application {
 	}
 
 	/**
-	 * TODO
+	 * Allows the user to drag the cats from the shop around dynamically
 	 * 
 	 * @param sceneX
 	 * @param sceneY
@@ -297,7 +298,7 @@ public class Main extends Application {
 	}
 
 	/**
-	 * TODO
+	 * Cat towers attack enemies within a certain radius
 	 * 
 	 * @param deltaTime
 	 */
@@ -311,7 +312,7 @@ public class Main extends Application {
 	}
 
 	/**
-	 * TODO
+	 * Plays an attack effect according to the cat type
 	 * 
 	 * @param cat
 	 * @param enemy
@@ -361,7 +362,7 @@ public class Main extends Application {
 			fade.play();
 
 		} else if ("SleepingCat".equals(type)) {
-			// wave ring
+			// attack ring
 			Circle wave = new Circle(startX, startY, 15);
 			wave.setFill(Color.TRANSPARENT);
 			wave.setStroke(Color.MEDIUMPURPLE);
