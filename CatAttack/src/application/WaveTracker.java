@@ -131,7 +131,7 @@ public class WaveTracker {
 		            System.out.println("BOSS CLEARED!");
 		        }
 
-		        CatShop.earn(20);
+		        CatShop.earn(5);
 
 		    } else {
 
@@ -150,7 +150,7 @@ public class WaveTracker {
 
 				stopTimer();
 
-				CatShop.earn(25 + (waveCount * 5));
+				CatShop.earn(5 + (waveCount * 5));
 
 				System.out.println("Wave " + waveCount + " completed!");
 			}

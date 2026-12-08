@@ -77,6 +77,8 @@ public class Main extends Application {
 	@FXML
 	private Button sleepingCatBtn;
 	@FXML
+	private Button startWaveBtn;
+	@FXML
 	private Label shelterLabel;
 	@FXML
 	private ProgressBar shelterHealthBar;
@@ -115,7 +117,7 @@ public class Main extends Application {
 		pathFinder = new PathFinder();
 		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
 		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
-		shop = new CatShop(600);
+		shop = new CatShop(400);
 		placedCats = new Bag<>();
 		
 		createCrosswalkIndicators();
@@ -153,9 +155,11 @@ public class Main extends Application {
 		}
 
 		if (CatShop.getMoneyOwned() < draggedCatCost) {
-			draggedCatType = null;
-			return;
+		    draggedCatType = null;
+		    return;
 		}
+
+		selectCatButton((Button) source);
 
 		Image img = new Image(getClass().getResourceAsStream(draggedCatSpritePath));
 		dragPreviewView = new ImageView(img);
@@ -205,6 +209,7 @@ public class Main extends Application {
 		}
 		draggedCatType = null;
 		draggedCatSpritePath = null;
+		selectCatButton(null);
 		updateGameLabels();
 	}
 
@@ -483,6 +488,16 @@ public class Main extends Application {
 	private void updateGameLabels() {
 		waveLabel.setText("Wave: " + waveTracker.getWaveCount());
 		moneyLabel.setText("Money: $" + shop.getMoneyOwned());
+		if (startWaveBtn != null) {
+
+		    if (waveTracker.isTimerRunning()) {
+		        startWaveBtn.setText("WAVE IN PROGRESS");
+		        startWaveBtn.setDisable(true);
+		    } else {
+		        startWaveBtn.setText("START NEXT WAVE");
+		        startWaveBtn.setDisable(false);
+		    }
+		}
 	}
 
 	private void startGameLoop() {
@@ -672,7 +687,7 @@ public class Main extends Application {
 	    );
 
 	    // Reset player money.
-	    shop = new CatShop(600);
+	    shop = new CatShop(400);
 
 	    // Reset UI.
 	    updateShelterHealth();
@@ -808,6 +823,24 @@ public class Main extends Application {
 	    winBox.toFront();
 
 	    restartButton.setOnAction(event -> restartGame());
+	}
+	
+	private void selectCatButton(Button selected) {
+
+	    Button[] buttons = {
+	        boxCatBtn,
+	        cryingCatBtn,
+	        surprisedCatBtn,
+	        sleepingCatBtn
+	    };
+
+	    for (Button button : buttons) {
+	        button.getStyleClass().remove("selected");
+	    }
+
+	    if (selected != null) {
+	        selected.getStyleClass().add("selected");
+	    }
 	}
 
 	public static void main(String[] args) {

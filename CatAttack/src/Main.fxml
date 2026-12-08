@@ -12,7 +12,6 @@
 
 <Pane fx:id="rootPane" maxHeight="768.0" maxWidth="1024.0" minHeight="768.0" minWidth="1024.0" prefHeight="768.0" prefWidth="1024.0" style="pane: #2b2d42;" styleClass="sidebar-pane" stylesheets="@application/application.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
 	<children>
-		<Button fx:id="startWaveBtn" layoutX="850" layoutY="20" onAction="#handleStartWave" text="Start Wave" />
 		<BorderPane maxHeight="768.0" maxWidth="1024.0" minHeight="768.0" minWidth="1024.0" prefHeight="768.0" prefWidth="1024.0">
 			<center>
 				<Pane fx:id="mapPane" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
@@ -822,7 +821,7 @@
 								<Image url="@application/citySprites/Tree-Sheet_02.png" />
 							</image>
 						</ImageView>
-						<ImageView fitHeight="62.0" fitWidth="26.0" layoutX="13.0" layoutY="699.0" pickOnBounds="true" preserveRatio="true">
+						<ImageView fitHeight="62.0" fitWidth="26.0" layoutX="25.0" layoutY="699.0" pickOnBounds="true" preserveRatio="true">
 							<image>
 								<Image url="@application/citySprites/Tree-Sheet_02.png" />
 							</image>
@@ -872,7 +871,7 @@
 								<Image url="@application/citySprites/Tiles_11_02.png" />
 							</image>
 						</ImageView>
-						<ImageView fitHeight="9.0" fitWidth="90.0" layoutX="118.0" layoutY="663.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+						<ImageView fitHeight="9.0" fitWidth="90.0" layoutX="116.0" layoutY="640.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
 							<image>
 								<Image url="@application/citySprites/Tiles_11_02.png" />
 							</image>
@@ -882,7 +881,7 @@
 								<Image url="@application/citySprites/Tiles_11_02.png" />
 							</image>
 						</ImageView>
-						<ImageView fitHeight="9.0" fitWidth="90.0" layoutX="218.0" layoutY="641.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+						<ImageView fitHeight="9.0" fitWidth="90.0" layoutX="218.0" layoutY="640.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
 							<image>
 								<Image url="@application/citySprites/Tiles_11_02.png" />
 							</image>
@@ -1087,12 +1086,12 @@
 								<Font size="20.0" />
 							</font>
 						</Label>
-                  <Label fx:id="waveLabel" layoutX="483.0" layoutY="44.0" opacity="0.8" prefHeight="25.0" prefWidth="123.0" styleClass="sidebar-pane" text="Wave: 1" textAlignment="CENTER">
+                  <Label fx:id="waveLabel" layoutX="483.0" layoutY="44.0" opacity="0.8" prefHeight="25.0" prefWidth="123.0" styleClass="wave-button" text="Wave: 1" textAlignment="RIGHT">
                      <font>
-                        <Font size="24.0" />
+                        <Font size="36.0" />
                      </font>
                   </Label>
-                  <Label fx:id="moneyLabel" layoutX="483.0" layoutY="83.0" opacity="0.8" prefHeight="25.0" prefWidth="123.0" styleClass="sidebar-pane" text="Money: $999" textAlignment="CENTER">
+                  <Label fx:id="moneyLabel" layoutX="483.0" layoutY="102.0" opacity="0.8" prefHeight="25.0" prefWidth="123.0" styleClass="cat-button" text="Money: $999" textAlignment="CENTER">
                      <font>
                         <Font size="14.0" />
                      </font>
@@ -1127,6 +1126,16 @@
                         <Image url="@application/citySprites/Cars-Sheet_02.png" />
                      </image>
                   </ImageView>
+                  <ImageView fitHeight="9.0" fitWidth="90.0" layoutX="116.0" layoutY="735.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+                     <image>
+                        <Image url="@application/citySprites/Tiles_11_02.png" />
+                     </image>
+                  </ImageView>
+                  <ImageView fitHeight="9.0" fitWidth="90.0" layoutX="218.0" layoutY="737.0" pickOnBounds="true" preserveRatio="true" rotate="90.0">
+                     <image>
+                        <Image url="@application/citySprites/Tiles_11_02.png" />
+                     </image>
+                  </ImageView>
 					</children>
 					<padding>
 						<Insets bottom="50.0" left="50.0" right="50.0" top="50.0" />
@@ -1137,10 +1146,10 @@
 				</Pane>
 			</center>
 			<bottom>
-				<ButtonBar opacity="0.9" prefHeight="40.0" prefWidth="200.0" styleClass="sidebar-pane" BorderPane.alignment="CENTER">
+				<ButtonBar opacity="0.9" prefHeight="40.0" prefWidth="200.0" BorderPane.alignment="CENTER">
 					<buttons>
-					<Button fx:id="startWaveBtn" onAction="#handleStartWave" prefHeight="80.0" prefWidth="130.0" styleClass="sidebar-pane" text="START NEXT WAVE" />
-						<Button fx:id="boxCatBtn" contentDisplay="BOTTOM" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="sidebar-pane" text="Box Cat $200" textAlignment="CENTER">
+					<Button fx:id="startWaveBtn" onAction="#handleStartWave" prefHeight="80.0" prefWidth="130.0" styleClass="start-wave-button" text="START NEXT WAVE" />
+						<Button fx:id="boxCatBtn" contentDisplay="BOTTOM" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="cat-button" text="Box Cat $200" textAlignment="CENTER">
 							<graphic>
 								<ImageView fitHeight="71.0" fitWidth="63.0" pickOnBounds="true" preserveRatio="true">
 									<image>
@@ -1149,7 +1158,7 @@
 								</ImageView>
 							</graphic>
 						</Button>
-						<Button fx:id="cryingCatBtn" contentDisplay="BOTTOM" layoutX="943.0" layoutY="10.0" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="sidebar-pane" text="Crying Cat $200" textAlignment="CENTER">
+						<Button fx:id="cryingCatBtn" contentDisplay="BOTTOM" layoutX="943.0" layoutY="10.0" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="cat-button" text="Crying Cat $200" textAlignment="CENTER">
 							<graphic>
 								<ImageView fitHeight="71.0" fitWidth="63.0" pickOnBounds="true" preserveRatio="true">
 									<image>
@@ -1158,7 +1167,7 @@
 								</ImageView>
 							</graphic>
 						</Button>
-						<Button fx:id="surprisedCatBtn" contentDisplay="BOTTOM" layoutX="928.0" layoutY="10.0" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="sidebar-pane" text="Surprised Cat $200" textAlignment="CENTER">
+						<Button fx:id="surprisedCatBtn" contentDisplay="BOTTOM" layoutX="928.0" layoutY="10.0" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="cat-button" text="Surprised Cat $200" textAlignment="CENTER">
 							<graphic>
 								<ImageView fitHeight="71.0" fitWidth="63.0" pickOnBounds="true" preserveRatio="true">
 									<image>
@@ -1167,7 +1176,7 @@
 								</ImageView>
 							</graphic>
 						</Button>
-						<Button fx:id="sleepingCatBtn" contentDisplay="BOTTOM" layoutX="913.0" layoutY="10.0" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="sidebar-pane" text="Sleeping Cat $200" textAlignment="CENTER">
+						<Button fx:id="sleepingCatBtn" contentDisplay="BOTTOM" layoutX="913.0" layoutY="10.0" mnemonicParsing="false" onMouseDragged="#handleCatDragging" onMousePressed="#handleCatDragStart" onMouseReleased="#handleCatDragRelease" styleClass="cat-button" text="Sleeping Cat $200" textAlignment="CENTER">
 							<graphic>
 								<ImageView fitHeight="71.0" fitWidth="63.0" pickOnBounds="true" preserveRatio="true">
 									<image>

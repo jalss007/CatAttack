@@ -1,9 +1,73 @@
-/* JavaFX CSS - Leave this comment until you have at least create one rule which uses -fx-Property */
 
-.sidebar-pane {
-    -fx-background-color: FFF0BE;
+/* Normal cat buttons */
+.cat-button {
+    -fx-background-color: #F4BAA3;
+    -fx-text-fill: #59463F;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: #D99C86;
+    -fx-border-width: 2px;
+    -fx-padding: 8px;
+    -fx-cursor: hand;
 }
 
-.sidebar-pane {
-    -fx-border-color: FFD6A6;
+/* Wave button */
+.wave-button {
+    -fx-background-color: #F4BAA3;
+    -fx-text-fill: #59463F;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: #D99C86;
+    -fx-border-width: 2px;
+    -fx-padding: 8px;
+    -fx-cursor: hand;
+}
+
+/* Hover */
+.cat-button:hover {
+    -fx-background-color: #F4F0E2;
+    -fx-border-color: #D99C86;
+}
+
+/* Pressed */
+.cat-button:pressed {
+    -fx-background-color: #F4F0E2;
+    -fx-text-fill: #59463F;
+}
+
+/* Selected tower */
+.cat-button.selected {
+    -fx-background-color: #F4F0E2;
+    -fx-border-color: #D99C86;
+    -fx-border-width: 3px;
+    -fx-text-fill: #59463F;
+}
+
+/* Start wave button */
+.start-wave-button {
+    -fx-background-color: #F4BAA3;
+    -fx-text-fill: #59463F;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: #D99C86;
+    -fx-border-width: 2px;
+    -fx-cursor: hand;
+}
+
+/* Start wave hover and pressed */
+.start-wave-button:hover,
+.start-wave-button:pressed {
+    -fx-background-color: #F4F0E2;
+}
+
+/* Disabled */
+.cat-button:disabled,
+.start-wave-button:disabled {
+    -fx-opacity: 0.65;
 }
