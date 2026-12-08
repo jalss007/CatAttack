@@ -150,7 +150,7 @@ public class WaveTracker {
 
 				stopTimer();
 
-				CatShop.earn(5 + (waveCount * 5));
+				CatShop.earn(100 + (waveCount * 5));
 
 				System.out.println("Wave " + waveCount + " completed!");
 			}

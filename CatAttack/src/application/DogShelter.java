@@ -7,8 +7,8 @@ package application;
  */
 public class DogShelter extends GameObject{
 	private boolean alive;
-	private int health = 500;
-	private int maxHealth = 500;
+	private int health = 200;
+	private int maxHealth = 200;
 	
 	public DogShelter(boolean alive, int health, int x, int y) {
 		super(x, y);

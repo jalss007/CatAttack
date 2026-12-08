@@ -42,7 +42,7 @@ import javafx.scene.control.ProgressBar;
 public class Main extends Application {
 
 	// backend stuff
-	private int startingShelterHealth = 500; // Should be 500 when actually playing, can be set higher for testing
+	private int startingShelterHealth = 200; // Should be 200 when actually playing, can be set higher for testing
 	private boolean gameOver = false;
 	private boolean gameWon = false;
 	private GameMap gameMap;
@@ -116,10 +116,10 @@ public class Main extends Application {
 		gameMap = new GameMap();
 		pathFinder = new PathFinder();
 		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
-		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
+		shelter = new DogShelter(true, startingShelterHealth, (int) gameMap.getX(GameMap.SHELTER),(int) gameMap.getY(GameMap.SHELTER));
 		shop = new CatShop(400);
 		placedCats = new Bag<>();
-		
+
 		createCrosswalkIndicators();
 		setShelterLabels();
 		startGameLoop();
@@ -155,8 +155,8 @@ public class Main extends Application {
 		}
 
 		if (CatShop.getMoneyOwned() < draggedCatCost) {
-		    draggedCatType = null;
-		    return;
+			draggedCatType = null;
+			return;
 		}
 
 		selectCatButton((Button) source);
@@ -222,41 +222,41 @@ public class Main extends Application {
 	@FXML
 	private void handleStartWave() {
 
-	    if (!waveTracker.isTimerRunning()) {
+		if (!waveTracker.isTimerRunning()) {
 
-	        waveTracker.addWave();
+			waveTracker.addWave();
 
-	        updateCrosswalkVisuals();
+			updateCrosswalkVisuals();
 
-	        updateGameLabels();
-	        
-	        updateCrosswalkVisuals();
+			updateGameLabels();
 
-	        System.out.println("Starting wave " + waveTracker.getWaveCount());
-	    }
+			updateCrosswalkVisuals();
+
+			System.out.println("Starting wave " + waveTracker.getWaveCount());
+		}
 	}
 
 	private void updateGame(double deltaTime) {
 
 		// Update enemy spawning and movement
 		waveTracker.update(shelter, deltaTime);
-		
-		//update money throughout waves
+
+		// update money throughout waves
 		updateGameLabels();
 
 		// Update the enemy sprites
 		updateEnemySprites();
-		
+
 		// Checks if game has ended
 		checkGameOver();
-		
+
 		// Checks if player has won
 		checkVictory();
-		
+
 		// Updates shelter health bar
 		updateShelterHealth();
-		
-		//updates cat attacking
+
+		// updates cat attacking
 		updateCatAttacks(deltaTime);
 	}
 
@@ -268,14 +268,14 @@ public class Main extends Application {
 			}
 		}
 	}
-	
+
 	private void playAttackCue(Cat cat, DogLovers enemy) {
 		double startX = cat.getX();
 		double startY = cat.getY();
 		double endX = enemy.getX();
 		double endY = enemy.getY();
 		String type = cat.getAttackType();
-		
+
 		if (cat.getSpriteView() != null) {
 			ScaleTransition pop = new ScaleTransition(Duration.millis(120), cat.getSpriteView());
 			pop.setFromX(1.25);
@@ -363,7 +363,8 @@ public class Main extends Application {
 		}
 
 		Label dmgText = new Label("-" + cat.getAttackPower());
-		dmgText.setStyle("-fx-text-fill: #ffeb3b; -fx-font-weight: bold; -fx-font-size: 11px; -fx-effect: dropshadow(one-pass-box, black, 2, 1.0, 0, 0);");
+		dmgText.setStyle(
+				"-fx-text-fill: #ffeb3b; -fx-font-weight: bold; -fx-font-size: 11px; -fx-effect: dropshadow(one-pass-box, black, 2, 1.0, 0, 0);");
 		dmgText.setLayoutX(endX - 10);
 		dmgText.setLayoutY(endY - 30);
 		dmgText.setMouseTransparent(true);
@@ -380,6 +381,7 @@ public class Main extends Application {
 		floatUp.play();
 		fadeText.play();
 	}
+
 	private void updateEnemySprites() {
 
 		Set<DogLovers> activeEnemies = new HashSet<>();
@@ -399,19 +401,19 @@ public class Main extends Application {
 
 				if (enemy.isBoss()) {
 
-				    sprite.setFitWidth(90);
-				    sprite.setFitHeight(90);
+					sprite.setFitWidth(90);
+					sprite.setFitHeight(90);
 
-				    sprite.setTranslateX(-45);
-				    sprite.setTranslateY(-45);
+					sprite.setTranslateX(-45);
+					sprite.setTranslateY(-45);
 
 				} else {
 
-				    sprite.setFitWidth(32);
-				    sprite.setFitHeight(32);
+					sprite.setFitWidth(32);
+					sprite.setFitHeight(32);
 
-				    sprite.setTranslateX(-16);
-				    sprite.setTranslateY(-16);
+					sprite.setTranslateX(-16);
+					sprite.setTranslateY(-16);
 				}
 
 				sprite.setPreserveRatio(true);
@@ -490,13 +492,13 @@ public class Main extends Application {
 		moneyLabel.setText("Money: $" + shop.getMoneyOwned());
 		if (startWaveBtn != null) {
 
-		    if (waveTracker.isTimerRunning()) {
-		        startWaveBtn.setText("WAVE IN PROGRESS");
-		        startWaveBtn.setDisable(true);
-		    } else {
-		        startWaveBtn.setText("START NEXT WAVE");
-		        startWaveBtn.setDisable(false);
-		    }
+			if (waveTracker.isTimerRunning()) {
+				startWaveBtn.setText("WAVE IN PROGRESS");
+				startWaveBtn.setDisable(true);
+			} else {
+				startWaveBtn.setText("START NEXT WAVE");
+				startWaveBtn.setDisable(false);
+			}
 		}
 	}
 
@@ -539,7 +541,7 @@ public class Main extends Application {
 		shelterHealthBar.setPrefWidth(120);
 		shelterHealthBar.setLayoutX(695);
 		shelterHealthBar.setLayoutY(500);
-		
+
 		mapPane.getChildren().addAll(shelterLabel, shelterHealthBar);
 	}
 
@@ -551,296 +553,234 @@ public class Main extends Application {
 
 	private void checkGameOver() {
 
-	    if (shelter.getHealth() <= 0 && !gameOver) {
+		if (shelter.getHealth() <= 0 && !gameOver) {
 
-	        gameOver = true;
+			gameOver = true;
 
-	        // Stop enemies from moving while game-over screen is displayed.
-	        if (gameLoop != null) {
-	            gameLoop.stop();
-	        }
+			// Stop enemies from moving while game-over screen is displayed.
+			if (gameLoop != null) {
+				gameLoop.stop();
+			}
 
-	        showGameOverScreen();
-	    }
+			showGameOverScreen();
+		}
 	}
-	
+
 	private void showGameOverScreen() {
-	    gameOverBox = new VBox(20);
+		gameOverBox = new VBox(20);
 
-	    Label gameOverLabel = new Label("GAME OVER!");
-	    gameOverLabel.setStyle(
-	        "-fx-text-fill: #ff4d4d;" +      
-	        "-fx-font-size: 32px;" +
-	        "-fx-font-weight: bold;"
-	    );
+		Label gameOverLabel = new Label("GAME OVER!");
+		gameOverLabel.setStyle("-fx-text-fill: #ff4d4d;" + "-fx-font-size: 32px;" + "-fx-font-weight: bold;");
 
-	    Label messageLabel = new Label("Your Shelter Has Fallen!");
-	    messageLabel.setStyle(
-	        "-fx-text-fill: white;" +        
-	        "-fx-font-size: 18px;"
-	    );
+		Label messageLabel = new Label("Your Shelter Has Fallen!");
+		messageLabel.setStyle("-fx-text-fill: white;" + "-fx-font-size: 18px;");
 
-	    Button restartButton = new Button("Restart Game");
-	    restartButton.setStyle(
-	        "-fx-font-size: 16px;" +
-	        "-fx-font-weight: bold;" +
-	        "-fx-padding: 10 20 10 20;"
-	    );
+		Button restartButton = new Button("Restart Game");
+		restartButton.setStyle("-fx-font-size: 16px;" + "-fx-font-weight: bold;" + "-fx-padding: 10 20 10 20;");
 
-	    gameOverBox.getChildren().addAll(
-	        gameOverLabel,
-	        messageLabel,
-	        restartButton
-	    );
+		gameOverBox.getChildren().addAll(gameOverLabel, messageLabel, restartButton);
 
-	    gameOverBox.setAlignment(Pos.CENTER);
-	    gameOverBox.setStyle(
-	        "-fx-background-color: rgba(0, 0, 0, 0.9);" +
-	        "-fx-padding: 30 40 30 40;" +   
-	        "-fx-background-radius: 12;" +
-	        "-fx-border-color: white;" +
-	        "-fx-border-width: 2;" +
-	        "-fx-border-radius: 12;"
-	    );
+		gameOverBox.setAlignment(Pos.CENTER);
+		gameOverBox.setStyle(
+				"-fx-background-color: rgba(0, 0, 0, 0.9);" + "-fx-padding: 30 40 30 40;" + "-fx-background-radius: 12;"
+						+ "-fx-border-color: white;" + "-fx-border-width: 2;" + "-fx-border-radius: 12;");
 
-	    gameOverBox.setLayoutX(360);
-	    gameOverBox.setLayoutY(280);
+		gameOverBox.setLayoutX(360);
+		gameOverBox.setLayoutY(280);
 
-	    mapPane.getChildren().add(gameOverBox);
-	    gameOverBox.toFront(); 
+		mapPane.getChildren().add(gameOverBox);
+		gameOverBox.toFront();
 
-	    restartButton.setOnAction(event -> restartGame());
+		restartButton.setOnAction(event -> restartGame());
 	}
-	
+
 	private void restartGame() {
 
-	    // Stop the existing game loop.
-	    if (gameLoop != null) {
-	        gameLoop.stop();
-	        gameLoop = null;
-	    }
+		// Stop the existing game loop.
+		if (gameLoop != null) {
+			gameLoop.stop();
+			gameLoop = null;
+		}
 
-	    // Remove all placed cat tower sprites.
-	    if (placedCats != null) {
-	        for (Cat cat : placedCats) {
-	            mapPane.getChildren().remove(cat.getSpriteView());
-	        }
-	    }
+		// Remove all placed cat tower sprites.
+		if (placedCats != null) {
+			for (Cat cat : placedCats) {
+				mapPane.getChildren().remove(cat.getSpriteView());
+			}
+		}
 
-	    // Reset the cat collection.
-	    placedCats = new Bag<>();
+		// Reset the cat collection.
+		placedCats = new Bag<>();
 
-	    // Remove all enemy sprites.
-	    for (ImageView sprite : enemyViews.values()) {
-	        mapPane.getChildren().remove(sprite);
-	    }
+		// Remove all enemy sprites.
+		for (ImageView sprite : enemyViews.values()) {
+			mapPane.getChildren().remove(sprite);
+		}
 
-	    // Remove enemy name labels.
-	    for (Label label : enemyNameLabels.values()) {
-	        mapPane.getChildren().remove(label);
-	    }
+		// Remove enemy name labels.
+		for (Label label : enemyNameLabels.values()) {
+			mapPane.getChildren().remove(label);
+		}
 
-	    // Remove enemy health labels.
-	    for (Label label : enemyHealthLabels.values()) {
-	        mapPane.getChildren().remove(label);
-	    }
+		// Remove enemy health labels.
+		for (Label label : enemyHealthLabels.values()) {
+			mapPane.getChildren().remove(label);
+		}
 
-	    // Clear enemy tracking collections.
-	    enemyViews.clear();
-	    enemyNameLabels.clear();
-	    enemyHealthLabels.clear();
+		// Clear enemy tracking collections.
+		enemyViews.clear();
+		enemyNameLabels.clear();
+		enemyHealthLabels.clear();
 
-	    // Remove the game-over screen.
-	    if (gameOverBox != null) {
-	        mapPane.getChildren().remove(gameOverBox);
-	        gameOverBox = null;
-	    }
-	    
-	 // Remove the victory screen.
-	    if (winBox != null) {
-	        mapPane.getChildren().remove(winBox);
-	        winBox = null;
-	    }
+		// Remove the game-over screen.
+		if (gameOverBox != null) {
+			mapPane.getChildren().remove(gameOverBox);
+			gameOverBox = null;
+		}
 
-	    gameWon = false;
+		// Remove the victory screen.
+		if (winBox != null) {
+			mapPane.getChildren().remove(winBox);
+			winBox = null;
+		}
 
-	    // Reset game state.
-	    gameOver = false;
-	    
-	    for (Circle indicator : crosswalkIndicators) {
-	        mapPane.getChildren().remove(indicator);
-	    }
+		gameWon = false;
 
-	    crosswalkIndicators.clear();
-	    
-	    gameMap = new GameMap();
-	    createCrosswalkIndicators();
-	    pathFinder = new PathFinder();
+		// Reset game state.
+		gameOver = false;
 
-	    waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
+		for (Circle indicator : crosswalkIndicators) {
+			mapPane.getChildren().remove(indicator);
+		}
 
-	    shelter = new DogShelter(
-	        true,
-	        500,
-	        (int) gameMap.getX(GameMap.SHELTER),
-	        (int) gameMap.getY(GameMap.SHELTER)
-	    );
+		crosswalkIndicators.clear();
 
-	    // Reset player money.
-	    shop = new CatShop(400);
+		gameMap = new GameMap();
+		createCrosswalkIndicators();
+		pathFinder = new PathFinder();
 
-	    // Reset UI.
-	    updateShelterHealth();
-	    updateGameLabels();
+		waveTracker = new WaveTracker(0, 0, gameMap, pathFinder);
 
-	    // Start exactly one new game loop.
-	    startGameLoop();
+		shelter = new DogShelter(true, 200, (int) gameMap.getX(GameMap.SHELTER), (int) gameMap.getY(GameMap.SHELTER));
 
-	    System.out.println("Game successfully restarted!");
+		// Reset player money.
+		shop = new CatShop(400);
+
+		// Reset UI.
+		updateShelterHealth();
+		updateGameLabels();
+
+		// Start exactly one new game loop.
+		startGameLoop();
+
+		System.out.println("Game successfully restarted!");
 	}
-	
+
 	private void createCrosswalkIndicators() {
 
-	    crosswalkIndicators.clear();
+		crosswalkIndicators.clear();
 
-	    for (Crosswalk crosswalk : gameMap.getCrosswalks()) {
+		for (Crosswalk crosswalk : gameMap.getCrosswalks()) {
 
-	        double x1 = gameMap.getX(crosswalk.getFromVertex());
-	        double y1 = gameMap.getY(crosswalk.getFromVertex());
+			double x1 = gameMap.getX(crosswalk.getFromVertex());
+			double y1 = gameMap.getY(crosswalk.getFromVertex());
 
-	        double x2 = gameMap.getX(crosswalk.getToVertex());
-	        double y2 = gameMap.getY(crosswalk.getToVertex());
+			double x2 = gameMap.getX(crosswalk.getToVertex());
+			double y2 = gameMap.getY(crosswalk.getToVertex());
 
-	        // Position indicator halfway between intersections.
-	        double centerX = (x1 + x2) / 2;
-	        double centerY = (y1 + y2) / 2;
+			// Position indicator halfway between intersections.
+			double centerX = (x1 + x2) / 2;
+			double centerY = (y1 + y2) / 2;
 
-	        Circle indicator = new Circle(centerX, centerY, 7);
+			Circle indicator = new Circle(centerX, centerY, 7);
 
-	        indicator.setStroke(Color.BLACK);
-	        indicator.setStrokeWidth(1);
+			indicator.setStroke(Color.BLACK);
+			indicator.setStrokeWidth(1);
 
-	        crosswalkIndicators.add(indicator);
-	        mapPane.getChildren().add(indicator);
-	    }
+			crosswalkIndicators.add(indicator);
+			mapPane.getChildren().add(indicator);
+		}
 
-	    updateCrosswalkVisuals();
+		updateCrosswalkVisuals();
 	}
-	
+
 	private void updateCrosswalkVisuals() {
 
-	    Crosswalk[] crosswalks = gameMap.getCrosswalks();
+		Crosswalk[] crosswalks = gameMap.getCrosswalks();
 
-	    for (int i = 0; i < crosswalks.length; i++) {
+		for (int i = 0; i < crosswalks.length; i++) {
 
-	        if (crosswalks[i].isOpen()) {
-	            crosswalkIndicators.get(i).setFill(Color.LIMEGREEN);
-	        } else {
-	            crosswalkIndicators.get(i).setFill(Color.RED);
-	        }
-	    }
+			if (crosswalks[i].isOpen()) {
+				crosswalkIndicators.get(i).setFill(Color.LIMEGREEN);
+			} else {
+				crosswalkIndicators.get(i).setFill(Color.RED);
+			}
+		}
 	}
-	
+
 	private void checkVictory() {
 
-	    if (!gameWon
-	            && waveTracker.getWaveCount() == 20
-	            && waveTracker.isBossDefeated()
-	    		&& shelter.getHealth() > 0){
+		if (!gameWon && waveTracker.getWaveCount() == 20 && waveTracker.isBossDefeated() && shelter.getHealth() > 0) {
 
-	        System.out.println("VICTORY CONDITION MET!");
+			System.out.println("VICTORY CONDITION MET!");
 
-	        gameWon = true;
+			gameWon = true;
 
-	        if (gameLoop != null) {
-	            gameLoop.stop();
-	        }
+			if (gameLoop != null) {
+				gameLoop.stop();
+			}
 
-	        showVictoryScreen();
-	    }
+			showVictoryScreen();
+		}
 	}
-	
+
 	private void showVictoryScreen() {
 
-	    winBox = new VBox(20);
+		winBox = new VBox(20);
 
-	    Label victoryLabel = new Label("VICTORY!");
+		Label victoryLabel = new Label("VICTORY!");
 
-	    victoryLabel.setStyle(
-	        "-fx-text-fill: gold;" +
-	        "-fx-font-size: 36px;" +
-	        "-fx-font-weight: bold;"
-	    );
+		victoryLabel.setStyle("-fx-text-fill: gold;" + "-fx-font-size: 36px;" + "-fx-font-weight: bold;");
 
-	    Label messageLabel = new Label(
-	        "You defeated the Ultimate Good Boy!"
-	    );
+		Label messageLabel = new Label("You defeated the Ultimate Good Boy!");
 
-	    messageLabel.setStyle(
-	        "-fx-text-fill: white;" +
-	        "-fx-font-size: 18px;"
-	    );
+		messageLabel.setStyle("-fx-text-fill: white;" + "-fx-font-size: 18px;");
 
-	    Label completionLabel = new Label(
-	        "LEVEL 20 CLEARED - THE SHELTER IS SAFE!"
-	    );
+		Label completionLabel = new Label("LEVEL 20 CLEARED - THE SHELTER IS SAFE!");
 
-	    completionLabel.setStyle(
-	        "-fx-text-fill: lightgreen;" +
-	        "-fx-font-size: 14px;"
-	    );
+		completionLabel.setStyle("-fx-text-fill: lightgreen;" + "-fx-font-size: 14px;");
 
-	    Button restartButton = new Button("Play Again");
+		Button restartButton = new Button("Play Again");
 
-	    restartButton.setStyle(
-	        "-fx-font-size: 16px;" +
-	        "-fx-font-weight: bold;" +
-	        "-fx-padding: 10 20 10 20;"
-	    );
+		restartButton.setStyle("-fx-font-size: 16px;" + "-fx-font-weight: bold;" + "-fx-padding: 10 20 10 20;");
 
-	    winBox.getChildren().addAll(
-	        victoryLabel,
-	        messageLabel,
-	        completionLabel,
-	        restartButton
-	    );
+		winBox.getChildren().addAll(victoryLabel, messageLabel, completionLabel, restartButton);
 
-	    winBox.setAlignment(Pos.CENTER);
+		winBox.setAlignment(Pos.CENTER);
 
-	    winBox.setStyle(
-	        "-fx-background-color: rgba(0, 0, 0, 0.92);" +
-	        "-fx-padding: 40;" +
-	        "-fx-background-radius: 12;" +
-	        "-fx-border-color: gold;" +
-	        "-fx-border-width: 3;" +
-	        "-fx-border-radius: 12;"
-	    );
+		winBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.92);" + "-fx-padding: 40;" + "-fx-background-radius: 12;"
+				+ "-fx-border-color: gold;" + "-fx-border-width: 3;" + "-fx-border-radius: 12;");
 
-	    winBox.setLayoutX(280);
-	    winBox.setLayoutY(250);
+		winBox.setLayoutX(280);
+		winBox.setLayoutY(250);
 
-	    mapPane.getChildren().add(winBox);
-	    winBox.toFront();
+		mapPane.getChildren().add(winBox);
+		winBox.toFront();
 
-	    restartButton.setOnAction(event -> restartGame());
+		restartButton.setOnAction(event -> restartGame());
 	}
-	
+
 	private void selectCatButton(Button selected) {
 
-	    Button[] buttons = {
-	        boxCatBtn,
-	        cryingCatBtn,
-	        surprisedCatBtn,
-	        sleepingCatBtn
-	    };
+		Button[] buttons = { boxCatBtn, cryingCatBtn, surprisedCatBtn, sleepingCatBtn };
 
-	    for (Button button : buttons) {
-	        button.getStyleClass().remove("selected");
-	    }
+		for (Button button : buttons) {
+			button.getStyleClass().remove("selected");
+		}
 
-	    if (selected != null) {
-	        selected.getStyleClass().add("selected");
-	    }
+		if (selected != null) {
+			selected.getStyleClass().add("selected");
+		}
 	}
 
 	public static void main(String[] args) {
